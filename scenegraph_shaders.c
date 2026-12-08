@@ -34,9 +34,7 @@
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
 #else
-#define GL_GLEXT_PROTOTYPES
-#include <GL/gl.h>
-#include <GL/glext.h>
+#include "gl3.h"
 #endif
 
 #include "checkers.h"
@@ -49,26 +47,48 @@ static GLuint texture_location;
 
 GLuint sg_program;
 
+int
+sg_shaders_available(void)
+{
+#ifdef _WIN32
+	return glUseProgram != NULL;
+#else
+	return 1;
+#endif
+}
+
+int
+sg_fbos_available(void)
+{
+#ifdef _WIN32
+	return glGenFramebuffers != NULL;
+#else
+	return 1;
+#endif
+}
+
 static GLuint
 compile_shader(GLenum type, const char *src, size_t len)
 {
 	GLuint shader = glCreateShader(type);
 	GLint src_len = len;
+	GLint log_size;
 	GLint status;
 
 	glShaderSource(shader, 1, &src, &src_len);
 	glCompileShader(shader);
+	glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &log_size);
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
-	if (!status) {
-		GLint log_size;
+	if (log_size > 0) {
 		char *log;
-		glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &log_size);
 		log = malloc(log_size);
 		glGetShaderInfoLog(shader, log_size, NULL, log);
-		fprintf(stderr, "checkers: %s shader compilation error\n%s\n",
-			type == GL_VERTEX_SHADER ? "vertex" : "fragment",
-			log);
+		fprintf(stderr, "checkers: shader compilation log:\n%s\n", log);
 		free(log);
+	}
+	if (!status) {
+		fprintf(stderr, "checkers: %s shader compilation failed\n",
+			type == GL_VERTEX_SHADER ? "vertex" : "fragment");
 		exit(1);
 	}
 
@@ -84,6 +104,7 @@ sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 	GLuint program = glCreateProgram();
 	GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src, vert_src_len);
 	GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src, frag_src_len);
+	GLint log_size;
 	GLint status;
 
 	asset_free(vert_src);
@@ -92,15 +113,17 @@ sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 	glAttachShader(program, frag_shader);
 	glAttachShader(program, vert_shader);
 	glLinkProgram(program);
+	glGetProgramiv(program, GL_INFO_LOG_LENGTH, &log_size);
 	glGetProgramiv(program, GL_LINK_STATUS, &status);
-	if (!status) {
-		GLint log_size;
+	if (log_size > 0) {
 		char *log;
-		glGetProgramiv(program, GL_INFO_LOG_LENGTH, &log_size);
 		log = malloc(log_size);
 		glGetProgramInfoLog(program, log_size, NULL, log);
-		fprintf(stderr, "checkers: linking error\n%s\n", log);
+		fprintf(stderr, "checkers: program linking log:\n%s\n", log);
 		free(log);
+	}
+	if (!status) {
+		fprintf(stderr, "checkers: program linking failed\n");
 		exit(1);
 	}
 
@@ -110,6 +133,12 @@ sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 void
 sg_shaders_init(void)
 {
+#ifdef _WIN32
+	gl3_win_init();
+#endif
+
+	if (!sg_shaders_available()) return;
+
 	sg_program = sg_shaders_compile_program(SHADERS_DIR "vert",
 						SHADERS_DIR "frag");
 
@@ -136,6 +165,7 @@ sg_using_scenegraph_program(void)
 void
 sg_shaders_set_lighting_enabled(int enabled)
 {
+	if (!sg_shaders_available()) return;
 	if (!sg_using_scenegraph_program()) return;
 	glUniform1i(lighting_enabled_location, enabled);
 }
@@ -143,6 +173,7 @@ sg_shaders_set_lighting_enabled(int enabled)
 void
 sg_shaders_set_texturing_enabled(int enabled)
 {
+	if (!sg_shaders_available()) return;
 	if (!sg_using_scenegraph_program()) return;
 	glUniform1i(texturing_enabled_location, enabled);
 }

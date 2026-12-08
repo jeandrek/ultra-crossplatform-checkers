@@ -72,6 +72,8 @@ void	sg_update(struct scenegraph *scenegraph);
 void	sg_render(struct scenegraph *scenegraph);
 void	sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj);
 #ifdef USE_SHADERS
+int	sg_shaders_available(void);
+int	sg_fbos_available(void);
 void	sg_render_for_shadow(struct scenegraph *scenegraph);
 unsigned int	sg_shaders_compile_program(const char *vert_name,
 					   const char *frag_name);

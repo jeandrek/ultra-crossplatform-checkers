@@ -126,7 +126,6 @@ sg_render(struct scenegraph *scenegraph)
 #endif
 		glEnable(GL_LIGHTING);
 		glEnable(GL_LIGHT0);
-		glEnable(GL_COLOR_MATERIAL);
 		glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
 	}
 #ifdef USE_SHADERS
@@ -152,6 +151,12 @@ sg_render_for_shadow(struct scenegraph *scenegraph)
 void
 sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 {
+	float color[4] = {
+		(obj->color & 0xff)/255.0,
+		((obj->color >> 8) & 0xff)/255.0,
+		((obj->color >> 16) & 0xff)/255.0,
+		(obj->color >> 24)/255.0
+	};
 	if (obj->flags & SG_OBJ_NOLIGHTDEPTH) {
 #ifdef USE_SHADERS
 		sg_shaders_set_lighting_enabled(0);
@@ -167,10 +172,8 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 		glBindTexture(GL_TEXTURE_2D, obj->texture->gl_tex);
 		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 	}
-	glColor4f((obj->color & 0xff)/255.0,
-		  ((obj->color >> 8) & 0xff)/255.0,
-		  ((obj->color >> 16) & 0xff)/255.0,
-		  (obj->color >> 24)/255.0);
+	glColor4fv(color);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
 	glPushMatrix();
 	glTranslatef(obj->x, obj->y, obj->z);
 	if (obj->flags & SG_OBJ_TEXTURED) {

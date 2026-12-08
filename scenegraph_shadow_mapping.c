@@ -37,9 +37,7 @@
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
 #else
-#define GL_GLEXT_PROTOTYPES
-#include <GL/gl.h>
-#include <GL/glext.h>
+#include "gl3.h"
 #endif
 
 #include "checkers.h"
@@ -63,6 +61,8 @@ static const char dummy_pixels[SHADOW_MAP_SIZE*SHADOW_MAP_SIZE*4] = {0};
 void
 sg_shadow_mapping_init(void)
 {
+	if (!sg_fbos_available()) return;
+
 	glGenFramebuffers(1, &shadow_fbo);
 	glGenTextures(1, &shadow_map_tex);
 
@@ -98,7 +98,9 @@ void
 sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 {
 	float view[16], proj[16];
-	float tan_fov_2 = tanf(50 * M_PI/180);
+	float tan_fov_2;
+
+	if (!sg_fbos_available()) return;
 
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, shadow_fbo);
 	glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
@@ -109,6 +111,7 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 	glLoadIdentity();
+	tan_fov_2 = tanf(50 * M_PI/180);
 	glFrustum(-tan_fov_2, tan_fov_2, -tan_fov_2, tan_fov_2, 1, 4);
 
 	glMatrixMode(GL_MODELVIEW);
@@ -151,6 +154,8 @@ sg_shadow_mapping_begin_render(void)
 {
 	float view[16];
 
+	if (!sg_fbos_available()) return;
+
 	glGetFloatv(GL_MODELVIEW_MATRIX, view);
 	glUniformMatrix4fv(view_location, 1, GL_FALSE, view);
 }
@@ -158,6 +163,7 @@ sg_shadow_mapping_begin_render(void)
 void
 sg_shadow_mapping_set_shadows_enabled(int enabled)
 {
+	if (!sg_fbos_available()) return;
 	if (!sg_using_scenegraph_program()) return;
 	glUniform1i(shadows_enabled_location, enabled);
 }
