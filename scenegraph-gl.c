@@ -172,7 +172,7 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 		glBindTexture(GL_TEXTURE_2D, obj->texture->gl_tex);
 		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 	}
-	glColor4fv(color);
+	glColor4f(color[0], color[1], color[2], color[3]);
 	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
 	glPushMatrix();
 	glTranslatef(obj->x, obj->y, obj->z);
