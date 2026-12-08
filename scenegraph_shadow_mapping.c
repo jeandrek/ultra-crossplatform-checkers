@@ -32,7 +32,7 @@
 #include <math.h>
 
 #if defined(USE_GL_ES)
-#include <GLES/gl.h>		/* XXX */
+#include <GLES2/gl2.h>		/* XXX */
 #define glFrustum glFrustumf
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
