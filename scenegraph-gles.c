@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdint.h>
 
+#include "checkers.h"
 #include "scenegraph.h"
 #include "texture.h"
 
@@ -16,36 +17,6 @@
 #include "matrix.h"
 
 static int width, height;
-
-const char *vert_shader_source =
-	"#version 100\n"
-	"attribute vec3 position;\n"
-	"attribute vec3 normal;\n"
-	"attribute vec2 texcoord;\n"
-	"uniform mat4 mvp;\n"
-	"varying mediump float lighting;\n"
-	"varying mediump vec2 frag_texcoord;\n"
-	"void main()\n"
-	"{\n"
-	"  lighting = clamp(dot(normal, vec3(0.707,0.707,0.0)), 0.0, 1.0);\n"
-	"  lighting = clamp(lighting + 0.2, 0.0, 1.0);\n"
-	"  frag_texcoord = texcoord;\n"
-	"  gl_Position = mvp * vec4(position, 1);\n"
-	"}\n";
-
-const char *frag_shader_source =
-	"#version 100\n"
-	"varying mediump float lighting;\n"
-	"varying mediump vec2 frag_texcoord;\n"
-	"uniform mediump vec4 color;\n"
-	"uniform mediump float texture_weight;\n"
-	"uniform sampler2D texture;\n"
-	"void main()\n"
-	"{\n"
-	"  mediump vec4 texel_color = texture2D(texture, frag_texcoord);\n"
-	"  mediump vec4 surf_color = texture_weight * texel_color + (1.0 - texture_weight) * color;\n"
-	"  gl_FragColor = vec4(lighting*surf_color.x, lighting*surf_color.y, lighting*surf_color.z, surf_color.w);\n"
-	"}\n";
 
 GLuint program;
 
@@ -69,44 +40,8 @@ sg_init(int w, int h)
 	glEnable(GL_BLEND);
 	/* glEnableClientState(GL_VERTEX_ARRAY); */
 	/* glEnableClientState(GL_NORMAL_ARRAY); */
-
-	GLuint vert_shader = glCreateShader(GL_VERTEX_SHADER);
-	GLuint frag_shader = glCreateShader(GL_FRAGMENT_SHADER);
-	GLuint program = glCreateProgram();
-	int len = strlen(vert_shader_source);
-	glShaderSource(vert_shader, 1, &vert_shader_source, &len);
-	len = strlen(frag_shader_source);
-	glShaderSource(frag_shader, 1, &frag_shader_source, &len);
-	glCompileShader(vert_shader);
-	{
-		char buf[1024];
-		int sz;
-		glGetShaderInfoLog(vert_shader, 1024, &sz, buf);
-		if (sz != 0)
-			printf("vertex errors:\n");
-		printf("%s", buf);
-	}
-	glCompileShader(frag_shader);
-	{
-		char buf[1024];
-		int sz;
-		glGetShaderInfoLog(frag_shader, 1024, &sz, buf);
-		if (sz != 0)
-			printf("fragment errors:\n");
-		printf("%s", buf);
-	}
-	glAttachShader(program, vert_shader);
-	glAttachShader(program, frag_shader);
-	glLinkProgram(program);
-	glValidateProgram(program);
-	{
-		char buf[1024];
-		int sz;
-		glGetProgramInfoLog(program, 1024, &sz, buf);
-		if (sz != 0)
-			printf("program errors:\n");
-		printf("%s", buf);
-	}
+	GLuint program = sg_shaders_compile_program(SHADERS_DIR "vert-es2",
+						    SHADERS_DIR "frag-es2");
 	glUseProgram(program);
 	position_location = glGetAttribLocation(program, "position");
 	normal_location = glGetAttribLocation(program, "normal");

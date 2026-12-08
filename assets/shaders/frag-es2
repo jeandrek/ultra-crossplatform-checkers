@@ -1,0 +1,12 @@
+#version 100
+varying mediump float lighting;
+varying mediump vec2 frag_texcoord;
+uniform mediump vec4 color;
+uniform mediump float texture_weight;
+uniform sampler2D texture;
+void main()
+{
+  mediump vec4 texel_color = texture2D(texture, frag_texcoord);
+  mediump vec4 surf_color = texture_weight * texel_color + (1.0 - texture_weight) * color;
+  gl_FragColor = vec4(lighting*surf_color.x, lighting*surf_color.y, lighting*surf_color.z, surf_color.w);
+}

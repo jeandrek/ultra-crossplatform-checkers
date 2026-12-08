@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
 		checkers = new Checkers(this);
 
 		view = new GLSurfaceView(getApplicationContext());
+		view.setEGLContextClientVersion(2);
 		view.setOnTouchListener(new View.OnTouchListener() {
 			@Override
 			public boolean onTouch(View view, MotionEvent event) {

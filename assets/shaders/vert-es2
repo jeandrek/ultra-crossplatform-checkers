@@ -1,0 +1,14 @@
+#version 100
+attribute vec3 position;
+attribute vec3 normal;
+attribute vec2 texcoord;
+uniform mat4 mvp;
+varying mediump float lighting;
+varying mediump vec2 frag_texcoord;
+void main()
+{
+  lighting = clamp(dot(normal, vec3(0.707,0.707,0.0)), 0.0, 1.0);
+  lighting = clamp(lighting + 0.2, 0.0, 1.0);
+  frag_texcoord = texcoord;
+  gl_Position = mvp * vec4(position, 1);
+}
