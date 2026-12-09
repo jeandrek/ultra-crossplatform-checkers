@@ -1,0 +1,30 @@
+#version 300 es
+in mediump vec2 frag_texcoord;
+in mediump vec3 shadow_texcoord;
+in mediump float diffuse_fac;
+uniform mediump vec4 color;
+uniform bool lighting_enabled;
+uniform bool texturing_enabled;
+uniform bool shadows_enabled;
+uniform sampler2D surf_texture;
+uniform lowp sampler2DShadow shadow_map;
+out mediump vec4 frag_color;
+void main()
+{
+  mediump vec4 surf_color = color;
+  if (texturing_enabled) {
+    surf_color *= texture(surf_texture, frag_texcoord);
+  }
+  if (lighting_enabled) {
+    mediump float d = diffuse_fac;
+    if (shadows_enabled) {
+      mediump float s = texture(shadow_map, shadow_texcoord);
+      d *= s;
+    }
+    frag_color = vec4(vec3(d), 1) * surf_color;
+    frag_color += vec4(0.2 * vec3(surf_color), 0);
+    frag_color = clamp(frag_color, 0.0, 1.0);
+  } else {
+    frag_color = surf_color;
+  }
+}
