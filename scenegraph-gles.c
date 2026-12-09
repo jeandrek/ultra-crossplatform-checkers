@@ -24,6 +24,8 @@ int color_location;
 int texture_weight_location;
 int texture_location;
 
+int sg_rendering_for_shadow = 0;
+
 void
 sg_init(int w, int h)
 {
@@ -118,6 +120,16 @@ sg_render(struct scenegraph *scenegraph)
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
 	}
+}
+
+void
+sg_render_for_shadow(struct scenegraph *scenegraph)
+{
+	sg_rendering_for_shadow = 1;
+	for (size_t i = 0; i < scenegraph->num_render; i++) {
+		scenegraph->render[i](scenegraph);
+	}
+	sg_rendering_for_shadow = 0;
 }
 
 void
