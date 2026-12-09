@@ -9,10 +9,6 @@
 #include "texture.h"
 
 #include <GLES2/gl2.h>
-/* #define GL_GLEXT_PROTOTYPES */
-/* #include <GL/gl.h> */
-/* #include <GL/glu.h> */
-/* #include <GL/glext.h> */
 
 #include "matrix.h"
 
@@ -146,7 +142,7 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 	matrix4f model = translation_matrix(obj->x, obj->y, obj->z);
 	matrix4f mvp = product_matrix(projection, product_matrix(view, model));
 
-	glUniformMatrix4fv(mvp_location, 1, GL_FALSE, &mvp);
+	glUniformMatrix4fv(mvp_location, 1, GL_FALSE, (float *)&mvp);
 	glUniform1f(texture_weight_location,
 		    (obj->flags & SG_OBJ_TEXTURED) ? 1.0 : 0.0);
 

@@ -2,7 +2,7 @@ PREFIX=		/usr/local
 DATADIR=	$(PREFIX)/share/games/checkers
 
 PROGRAM=	checkers
-OBJECTS=	checkers.o game.o game_display.o game_interaction.o game_checkers.o menu.o net_menu.o main-x11.o sprite.o scenegraph-gles.o matrix.o texture.o input.o text.o gui.o text_input.o game_net.o game_computer.o game_save.o select_file.o model.o asset.o error.o
+OBJECTS=	checkers.o game.o game_display.o game_interaction.o game_checkers.o menu.o net_menu.o main-x11.o sprite.o scenegraph_matrix.o scenegraph-gles.o matrix.o texture.o input.o text.o gui.o text_input.o game_net.o game_computer.o game_save.o select_file.o model.o asset.o error.o
 OBJECTS+=	$(OBJECTS_SHADERS$(USE_SHADERS))
 OBJECTS_SHADERS1=scenegraph_shaders.o
 CFLAGS+=	-Wall -O2 -std=gnu99 -DDATADIR="\"$(DATADIR)\""

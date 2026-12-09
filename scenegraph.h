@@ -30,6 +30,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "matrix.h"
+
 struct scenegraph {
 	void	(**render)(struct scenegraph *);
 	void	(*resize)(void);
@@ -63,6 +65,9 @@ struct sg_object {
 	float		x, y, z;
 };
 
+#define SG_PROJECTION	0
+#define SG_MODELVIEW	1
+
 void	sg_init(int w, int h);
 #ifndef __psp__
 void	sg_resize(int w, int h);
@@ -71,6 +76,7 @@ void	sg_init_scenegraph(struct scenegraph *scenegraph);
 void	sg_update(struct scenegraph *scenegraph);
 void	sg_render(struct scenegraph *scenegraph);
 void	sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj);
+void	sg_set_matrix(int which, matrix4f val);
 #ifdef USE_SHADERS
 int	sg_shaders_available(void);
 int	sg_fbos_available(void);
