@@ -1,0 +1,9 @@
+#version 140
+attribute vec3 position;
+attribute vec3 normal;
+attribute vec2 texcoord;
+uniform mat4 mvp;
+void main()
+{
+  gl_Position = mvp * vec4(position, 1);
+}

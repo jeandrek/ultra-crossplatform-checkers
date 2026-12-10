@@ -14,17 +14,18 @@
 
 static int width, height;
 
-GLuint program;
-
 int position_location;
 int normal_location;
 int texcoord_location;
 int mvp_location;
+int modelview_location;
 int color_location;
-int texture_weight_location;
-int texture_location;
 
 int sg_rendering_for_shadow = 0;
+
+extern GLuint lighting_enabled_location;
+extern GLuint texturing_enabled_location;
+extern GLuint texture_location;
 
 void
 sg_init(int w, int h)
@@ -38,16 +39,23 @@ sg_init(int w, int h)
 	glEnable(GL_BLEND);
 	/* glEnableClientState(GL_VERTEX_ARRAY); */
 	/* glEnableClientState(GL_NORMAL_ARRAY); */
-	GLuint program = sg_shaders_compile_program(SHADERS_DIR "vert-es2",
+	sg_program = sg_shaders_compile_program(SHADERS_DIR "vert-es2",
 						    SHADERS_DIR "frag-es2");
-	glUseProgram(program);
-	position_location = glGetAttribLocation(program, "position");
-	normal_location = glGetAttribLocation(program, "normal");
-	texcoord_location = glGetAttribLocation(program, "texcoord");
-	mvp_location = glGetUniformLocation(program, "mvp");
-	color_location = glGetUniformLocation(program, "color");
-	texture_weight_location = glGetUniformLocation(program, "texture_weight");
-	texture_location = glGetUniformLocation(program, "texture");
+	glUseProgram(sg_program);
+	position_location = glGetAttribLocation(sg_program, "position");
+	normal_location = glGetAttribLocation(sg_program, "normal");
+	texcoord_location = glGetAttribLocation(sg_program, "texcoord");
+	mvp_location = glGetUniformLocation(sg_program, "mvp");
+	modelview_location = glGetUniformLocation(sg_program, "modelview");
+	color_location = glGetUniformLocation(sg_program, "color");
+	texture_location = glGetUniformLocation(sg_program, "texture");
+	texturing_enabled_location = glGetUniformLocation(sg_program, "texturing_enabled");
+	lighting_enabled_location = glGetUniformLocation(sg_program, "lighting_enabled");
+
+	sg_shadow_mapping_init();
+
+	sg_shaders_set_lighting_enabled(1);
+	sg_shaders_set_texturing_enabled(0);
 }
 
 void
@@ -83,8 +91,9 @@ sg_update(struct scenegraph *scenegraph)
 	}
 }
 
-matrix4f projection;
-matrix4f view;
+static matrix4f projection;
+static matrix4f view;
+static GLuint cur_mvp_location;
 
 void
 sg_render(struct scenegraph *scenegraph)
@@ -97,6 +106,7 @@ sg_render(struct scenegraph *scenegraph)
 	glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
 
 	if (scenegraph->cam3d_enabled) {
+		sg_shadow_mapping_render_map(scenegraph);
 		projection =
 			perspective_matrix(scenegraph->fov * M_PI/180,
 					   (float)width/(float)height,
@@ -114,8 +124,11 @@ sg_render(struct scenegraph *scenegraph)
 					    -scenegraph->cam_y,
 					    -scenegraph->cam_z);
 	view = product_matrix(product_matrix(rot1, rot2), trans);
+	cur_mvp_location = mvp_location;
 
+	sg_set_matrix(SG_MODELVIEW, view); /* XXX */
 
+	sg_shadow_mapping_begin_render();
 	//glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
@@ -123,8 +136,14 @@ sg_render(struct scenegraph *scenegraph)
 }
 
 void
-sg_render_for_shadow(struct scenegraph *scenegraph)
+sg_render_for_shadow(struct scenegraph *scenegraph,
+		     unsigned int shadow_mvp_location,
+		     matrix4f shadow_projection,
+		     matrix4f shadow_view)
 {
+	cur_mvp_location = shadow_mvp_location;
+	projection = shadow_projection;
+	view = shadow_view;
 	sg_rendering_for_shadow = 1;
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
@@ -137,26 +156,28 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 {
 	if (obj->flags & SG_OBJ_NOLIGHTDEPTH) {
 		glDisable(GL_DEPTH_TEST);
+		sg_shaders_set_lighting_enabled(0);
 	}
 	if (obj->flags & SG_OBJ_TEXTURED) {
-		/* glEnable(GL_TEXTURE_2D); */
+		sg_shaders_set_texturing_enabled(1);
 		glBindTexture(GL_TEXTURE_2D, obj->texture->gl_tex);
-		glUniform1i(texture_location, 0);
-		/* glEnableClientState(GL_TEXTURE_COORD_ARRAY); */
 		glEnableVertexAttribArray(texcoord_location);
 	}
-	glUniform4f(color_location,
-		    (obj->color & 0xff)/255.0,
-		    ((obj->color >> 8) & 0xff)/255.0,
-		    ((obj->color >> 16) & 0xff)/255.0,
-		    (obj->color >> 24)/255.0);
+	if (sg_using_scenegraph_program())
+		glUniform4f(color_location,
+			    (obj->color & 0xff)/255.0,
+			    ((obj->color >> 8) & 0xff)/255.0,
+			    ((obj->color >> 16) & 0xff)/255.0,
+			    (obj->color >> 24)/255.0);
 
 	matrix4f model = translation_matrix(obj->x, obj->y, obj->z);
+	matrix4f modelview = product_matrix(view, model);
 	matrix4f mvp = product_matrix(projection, product_matrix(view, model));
 
-	glUniformMatrix4fv(mvp_location, 1, GL_FALSE, (float *)&mvp);
-	glUniform1f(texture_weight_location,
-		    (obj->flags & SG_OBJ_TEXTURED) ? 1.0 : 0.0);
+	glUniformMatrix4fv(cur_mvp_location, 1, GL_FALSE, (float *)&mvp);
+	if (sg_using_scenegraph_program())
+		glUniformMatrix4fv(modelview_location, 1, GL_FALSE,
+				   (float *)&modelview);
 
 	glEnableVertexAttribArray(position_location);
 	glEnableVertexAttribArray(normal_location);
@@ -187,11 +208,11 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 	else
 		glDrawArrays(GL_TRIANGLES, 0, obj->num_vertices);
 	if (obj->flags & SG_OBJ_TEXTURED) {
-		/* glDisableClientState(GL_TEXTURE_COORD_ARRAY); */
-		/* glDisable(GL_TEXTURE_2D); */
 		glDisableVertexAttribArray(texcoord_location);
+		sg_shaders_set_texturing_enabled(0);
 	}
 	if (obj->flags & SG_OBJ_NOLIGHTDEPTH) {
 		glEnable(GL_DEPTH_TEST);
+		sg_shaders_set_lighting_enabled(1);
 	}
 }

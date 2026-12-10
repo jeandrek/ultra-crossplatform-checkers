@@ -41,9 +41,9 @@
 #include "asset.h"
 #include "scenegraph.h"
 
-static GLuint lighting_enabled_location;
-static GLuint texturing_enabled_location;
-static GLuint texture_location;
+GLuint lighting_enabled_location;
+GLuint texturing_enabled_location;
+GLuint texture_location;
 
 GLuint sg_program;
 

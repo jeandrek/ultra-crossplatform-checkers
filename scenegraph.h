@@ -81,7 +81,14 @@ matrix4f	sg_get_matrix(int id);
 #ifdef USE_SHADERS
 int	sg_shaders_available(void);
 int	sg_fbos_available(void);
+#ifdef USE_FIXED_MATRICES
 void	sg_render_for_shadow(struct scenegraph *scenegraph);
+#else
+void	sg_render_for_shadow(struct scenegraph *scenegraph,
+			     unsigned int shadow_mvp_location,
+			     matrix4f shadow_projection,
+			     matrix4f shadow_view);
+#endif
 unsigned int	sg_shaders_compile_program(const char *vert_name,
 					   const char *frag_name);
 void	sg_shaders_init(void);

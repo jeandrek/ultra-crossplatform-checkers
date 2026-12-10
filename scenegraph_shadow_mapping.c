@@ -31,8 +31,11 @@
 
 #include <math.h>
 
+#include <stdio.h>
 #if defined(USE_GL_ES)
 #include <GLES2/gl2.h>		/* XXX */
+#include <GLES2/gl2ext.h>
+//#include "gl3.h"
 #define glFrustum glFrustumf
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
@@ -63,6 +66,8 @@ static const char dummy_pixels[SHADOW_MAP_SIZE*SHADOW_MAP_SIZE*4] = {0};
 void
 sg_shadow_mapping_init(void)
 {
+	const char *vert_shader_name;
+
 	if (!sg_fbos_available()) return;
 
 	glGenFramebuffers(1, &shadow_fbo);
@@ -73,10 +78,13 @@ sg_shadow_mapping_init(void)
 	glBindTexture(GL_TEXTURE_2D, shadow_map_tex);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-#ifndef USE_GL_ES
-	glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_INTENSITY);
+#ifdef USE_GL_ES
 	glTexParameteri(GL_TEXTURE_2D,
-			GL_TEXTURE_COMPARE_MODE, GL_COMPARE_R_TO_TEXTURE);
+			GL_TEXTURE_COMPARE_MODE_EXT, GL_COMPARE_REF_TO_TEXTURE_EXT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC_EXT, GL_LEQUAL);
+#else
+	glTexParameteri(GL_TEXTURE_2D,
+			GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 #endif
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT,
@@ -93,16 +101,20 @@ sg_shadow_mapping_init(void)
 	glUniform1i(shadows_enabled_location, 1);
 	glUniform1i(shadow_map_location, 1);
 
+#ifdef USE_GL_ES
+	vert_shader_name = SHADERS_DIR "vert-shadow-map-es2";
+#else
+	vert_shader_name = SHADERS_DIR "vert-shadow-map";
+#endif
 	shadow_map_program =
-		sg_shaders_compile_program(SHADERS_DIR "vert-shadow-map",
+		sg_shaders_compile_program(vert_shader_name,
 					   SHADERS_DIR "frag-shadow-map");
-	/* shadow_map_program_mvp_location = glGetUniformLocation(shadow_map_program, "mvp"); */
+	shadow_map_program_mvp_location = glGetUniformLocation(shadow_map_program, "mvp");
 }
-
 void
 sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 {
-	matrix4f view, proj, mvp;
+	matrix4f view, proj;
 
 	if (!sg_fbos_available()) return;
 
@@ -116,7 +128,6 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 #if USE_FIXED_MATRICES
 	glMatrixMode(GL_PROJECTION);
 	glLoadMatrixf((float *)&proj);
-#else
 #endif
 
 	view = product_matrix(rotation_matrix(M_PI/2, 1, 0, 0),
@@ -126,19 +137,19 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 #ifdef USE_FIXED_MATRICES
 	glMatrixMode(GL_MODELVIEW);
 	glLoadMatrixf((float *)&view);
-#else
 #endif
-
-	/* mvp = product_matrix(proj, view); */
-	/* glUniformMatrix4fv(shadow_map_program_mvp_location, 1, GL_FALSE, */
-	/* 		   (float *)&mvp); */
 
 	glEnable(GL_POLYGON_OFFSET_FILL);
 	glPolygonOffset(1, 8);
 
 	glViewport(0, 0, SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
 	glClear(GL_DEPTH_BUFFER_BIT);
+#ifdef USE_FIXED_MATRICES
 	sg_render_for_shadow(scenegraph);
+#else
+	sg_render_for_shadow(scenegraph, shadow_map_program_mvp_location,
+			     proj, view);
+#endif
 	glViewport(0, 0, scenegraph->width, scenegraph->height);
 
 	glDisable(GL_POLYGON_OFFSET_FILL);
