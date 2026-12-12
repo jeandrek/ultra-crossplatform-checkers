@@ -34,7 +34,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <GLES/gl.h>
+#include <GLES2/gl2.h>
 #include <jni.h>
 
 #include "checkers.h"

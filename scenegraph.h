@@ -30,6 +30,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "matrix.h"
+
 struct scenegraph {
 	void	(**render)(struct scenegraph *);
 	void	(*resize)(void);
@@ -63,6 +65,9 @@ struct sg_object {
 	float		x, y, z;
 };
 
+#define SG_PROJECTION	0
+#define SG_MODELVIEW	1
+
 void	sg_init(int w, int h);
 #ifndef __psp__
 void	sg_resize(int w, int h);
@@ -71,10 +76,19 @@ void	sg_init_scenegraph(struct scenegraph *scenegraph);
 void	sg_update(struct scenegraph *scenegraph);
 void	sg_render(struct scenegraph *scenegraph);
 void	sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj);
+void	sg_set_matrix(int id, matrix4f val);
+matrix4f	sg_get_matrix(int id);
 #ifdef USE_SHADERS
 int	sg_shaders_available(void);
 int	sg_fbos_available(void);
+#ifdef USE_FIXED_MATRICES
 void	sg_render_for_shadow(struct scenegraph *scenegraph);
+#else
+void	sg_render_for_shadow(struct scenegraph *scenegraph,
+			     unsigned int shadow_mvp_location,
+			     matrix4f shadow_projection,
+			     matrix4f shadow_view);
+#endif
 unsigned int	sg_shaders_compile_program(const char *vert_name,
 					   const char *frag_name);
 void	sg_shaders_init(void);
@@ -89,6 +103,8 @@ void	sg_shadow_mapping_set_shadows_enabled(int enabled);
 extern int	sg_rendering_for_shadow;
 
 extern unsigned	sg_program;
+
+extern unsigned	matrix_locations[SG_MODELVIEW + 1];
 
 #endif
 

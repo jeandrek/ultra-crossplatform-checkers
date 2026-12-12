@@ -1,0 +1,27 @@
+#version 140
+varying mediump float lighting;
+varying mediump vec2 frag_texcoord;
+uniform mediump vec4 color;
+uniform bool lighting_enabled;
+uniform bool texturing_enabled;
+uniform bool shadows_enabled;
+uniform sampler2D texture;
+uniform sampler2DShadow shadow_map;
+varying mediump vec3 shadow_texcoord;
+void main()
+{
+  mediump vec4 surf_color = color;
+  if (texturing_enabled) {
+    surf_color *= texture2D(texture, frag_texcoord);
+  }
+  if (lighting_enabled) {
+    gl_FragColor = vec4(lighting*surf_color.x, lighting*surf_color.y, lighting*surf_color.z, surf_color.w);
+    gl_FragColor = clamp(gl_FragColor, 0, 1);
+    if (shadows_enabled) {
+      float s = shadow2D(shadow_map, shadow_texcoord).r;
+      gl_FragColor *= vec4(s, s, s, 1);
+    }
+  } else {
+    gl_FragColor = surf_color;
+  }
+}

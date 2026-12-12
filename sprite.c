@@ -28,7 +28,7 @@
 #include <pspgu.h>
 #include <pspgum.h>
 #elif defined(USE_GL_ES)
-#include <GLES/gl.h>
+#include <GLES2/gl2.h>
 #define glOrtho glOrthof
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
@@ -84,7 +84,7 @@ sprite_init(struct sprite *sprite, struct texture *texture,
 void
 sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 {
-#ifdef __psp__
+#if defined(__psp__)
 	float *sprite_verts = sceGuGetMemory(10 * sizeof (float));
 
 	sprite_verts[0] = sprite->tex_left;
@@ -112,6 +112,7 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 		       2, 0, sprite_verts);
 	sceGuDisable(GU_TEXTURE_2D);
 	sceGuEnable(GU_DEPTH_TEST);
+#elif defined(USE_GL_ES)
 #else
 	float aspect = (float)scenegraph->width / (float)scenegraph->height;
 
