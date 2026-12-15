@@ -26,6 +26,8 @@
 
 #if defined(USE_GL_ES)
 #include <GLES2/gl2.h>
+#elif defined(__APPLE__)
+#include <OpenGL/gl.h>
 #elif defined(USE_FIXED_MATRICES)
 #include <GL/gl.h>
 #else

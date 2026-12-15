@@ -117,9 +117,9 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 	float aspect = (float)scenegraph->width / (float)scenegraph->height;
 	matrix4f scale, trans;
 
+#ifdef USE_SHADERS
 	if (sg_rendering_for_shadow) return;
 
-#ifdef USE_SHADERS
 	sg_shaders_set_lighting_enabled(0);
 #else
 	glDisable(GL_LIGHTING);
