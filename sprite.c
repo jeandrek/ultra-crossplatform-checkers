@@ -27,8 +27,10 @@
 #if defined(__psp__)
 #include <pspgu.h>
 #include <pspgum.h>
-#elif defined(USE_GL_ES)
+#elif defined(USE_GL_ES2)
 #include <GLES2/gl2.h>
+#elif defined(USE_GL_ES)
+#include <GLES/gl.h>
 #define glOrtho glOrthof
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
@@ -125,7 +127,7 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 	glDisable(GL_LIGHTING);
 #endif
 	glDisable(GL_DEPTH_TEST);
-#ifdef USE_GL_ES
+#ifdef USE_GL_ES2
 	glDisableVertexAttribArray(normal_location);
 	glEnableVertexAttribArray(texcoord_location);
 #else
@@ -149,7 +151,7 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 		glEnable(GL_TEXTURE_2D);
 		glBindTexture(GL_TEXTURE_2D, sprite->texture->gl_tex);
 	}
-#ifdef USE_GL_ES
+#ifdef USE_GL_ES2
 	glUniform4f(color_location,
 		    (sprite->base_color & 0xff)/255.0,
 		    ((sprite->base_color >> 8) & 0xff)/255.0,
@@ -182,7 +184,7 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 	glEnable(GL_LIGHTING);
 #endif
 	glEnable(GL_DEPTH_TEST);
-#ifdef USE_GL_ES
+#ifdef USE_GL_ES2
 	glDisableVertexAttribArray(texcoord_location);
 	glEnableVertexAttribArray(normal_location);
 #else
