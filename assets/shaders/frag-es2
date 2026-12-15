@@ -7,8 +7,6 @@ uniform bool lighting_enabled;
 uniform bool texturing_enabled;
 uniform bool shadows_enabled;
 uniform sampler2D surf_texture;
-//uniform sampler2DShadow shadow_map;
-//out mediump vec4 frag_color;
 void main()
 {
   mediump vec4 surf_color = color;
@@ -18,10 +16,6 @@ void main()
   if (lighting_enabled) {
     gl_FragColor = vec4(lighting*surf_color.x, lighting*surf_color.y, lighting*surf_color.z, surf_color.w);
     gl_FragColor = clamp(gl_FragColor, 0.0, 1.0);
-    if (shadows_enabled) {
-      //mediump float s = shadow2D(shadow_map, shadow_texcoord).r;
-      //gl_FragColor *= vec4(s, s, s, 1);
-    }
   } else {
     gl_FragColor = surf_color;
   }
