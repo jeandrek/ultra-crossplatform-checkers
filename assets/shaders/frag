@@ -2,7 +2,7 @@
 uniform bool lighting_enabled;
 uniform bool texturing_enabled;
 uniform bool shadows_enabled;
-uniform sampler2D texture;
+uniform sampler2D surf_texture;
 uniform sampler2DShadow shadow_map;
 //varying vec4 pos_eye;
 //varying vec3 normal;
@@ -23,6 +23,6 @@ void main()
     gl_FragColor = clamp(gl_FragColor, 0, 1);
   }
   if (texturing_enabled) {
-    gl_FragColor *= texture2D(texture, texcoord);
+    gl_FragColor *= texture2D(surf_texture, texcoord);
   }
 }

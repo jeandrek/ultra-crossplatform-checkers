@@ -29,7 +29,7 @@
 #include <string.h>
 
 #if defined(USE_GL_ES)
-#include <GLES/gl.h>		/* XXX */
+#include <GLES2/gl2.h>
 #define glFrustum glFrustumf
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
@@ -41,9 +41,14 @@
 #include "asset.h"
 #include "scenegraph.h"
 
-static GLuint lighting_enabled_location;
-static GLuint texturing_enabled_location;
-static GLuint texture_location;
+#ifdef __ANDROID__
+#include <android/log.h>
+#define fprintf(x, ...) __android_log_print(ANDROID_LOG_INFO, "Checkers", __VA_ARGS__)
+#endif
+
+GLuint lighting_enabled_location;
+GLuint texturing_enabled_location;
+GLuint surf_texture_location;
 
 GLuint sg_program;
 
@@ -146,11 +151,11 @@ sg_shaders_init(void)
 		glGetUniformLocation(sg_program, "lighting_enabled");
 	texturing_enabled_location =
 		glGetUniformLocation(sg_program, "texturing_enabled");
-	texture_location = glGetUniformLocation(sg_program, "texture");
+	surf_texture_location = glGetUniformLocation(sg_program, "surf_texture");
 
 	glUseProgram(sg_program);
 
-	glUniform1i(texture_location, 0);
+	glUniform1i(surf_texture_location, 0);
 
 }
 

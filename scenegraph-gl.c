@@ -39,6 +39,10 @@
 #include <GL/gl.h>
 #endif
 
+#ifndef USE_FIXED_MATRICES
+#error GL core is not yet supported; define USE_FIXED_MATRICES.
+#endif
+
 #include "scenegraph.h"
 #include "texture.h"
 

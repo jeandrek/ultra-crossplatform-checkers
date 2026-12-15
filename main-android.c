@@ -34,7 +34,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <GLES/gl.h>
+#include <GLES2/gl2.h>
 #include <jni.h>
 
 #include "checkers.h"
@@ -50,6 +50,8 @@ JNIEnv *checkers_jnienv;
 jobject checkers_java;
 
 char *save_file_dir;
+
+int gl_es_major_ver;
 
 /* Big lock */
 static pthread_mutex_t checkers_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -83,6 +85,7 @@ Java_jeandre_checkers_Checkers_init(JNIEnv *env, jobject obj,
 				    jboolean check_autosave)
 {
 	const char *files_dir_str;
+	const char *gl_ver;
 
 	enter_android_call(env, obj);
 
@@ -97,6 +100,14 @@ Java_jeandre_checkers_Checkers_init(JNIEnv *env, jobject obj,
 		if (stat(path, &s) == 0)
 			initial_filepath = path;
 	}
+
+	gl_ver = (char *)glGetString(GL_VERSION);
+	if (!strncmp(gl_ver, "OpenGL ES 1.", 12))
+		gl_es_major_ver = 1;
+	else if (!strncmp(gl_ver, "OpenGL ES 2.", 12))
+		gl_es_major_ver = 2;
+	else
+		gl_es_major_ver = 3;
 
 	sg_init(width, height);
 	checkers_init();
