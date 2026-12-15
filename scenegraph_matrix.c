@@ -34,7 +34,9 @@
 
 #include "scenegraph.h"
 
+#ifndef USE_FIXED_MATRICES
 GLuint matrix_locations[SG_MODELVIEW + 1];
+#endif
 matrix4f matrices[SG_MODELVIEW + 1];
 
 void
@@ -69,8 +71,8 @@ sg_set_matrix(int id, matrix4f val)
 matrix4f
 sg_get_matrix(int id)
 {
-	matrix4f m;
 #ifdef USE_FIXED_MATRICES
+	matrix4f m;
 	glGetFloatv(id == SG_PROJECTION ? GL_PROJECTION_MATRIX : GL_MODELVIEW_MATRIX, (float *)&m);
 	return m;
 #else

@@ -110,6 +110,19 @@ extern unsigned	matrix_locations[SG_MODELVIEW + 1];
 extern int	gl_es_major_ver;
 #endif
 
+#ifdef USE_GL_ES
+extern unsigned	color_location;
+extern unsigned position_location;
+extern unsigned normal_location;
+extern unsigned texcoord_location;
+
+/* XXX */
+extern unsigned mvp_location;
+extern unsigned	lighting_enabled_location;
+extern unsigned	texturing_enabled_location;
+extern unsigned	surf_texture_location;
+#endif
+
 #endif
 
 #ifdef __psp__

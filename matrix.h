@@ -36,6 +36,7 @@ typedef struct {
 } matrix4f;
 
 matrix4f translation_matrix(float x, float y, float z);
+matrix4f scaling_matrix(float x, float y, float z);
 matrix4f rotation_matrix(float angle, float x, float y, float z);
 matrix4f transpose_matrix(matrix4f m);
 float dot(vector4f a, vector4f b);

@@ -40,18 +40,14 @@
 
 static int width, height;
 
-int position_location;
-int normal_location;
-int texcoord_location;
-int mvp_location;
-int modelview_location;
-int color_location;
+GLuint position_location;
+GLuint normal_location;
+GLuint texcoord_location;
+GLuint color_location;
+GLuint mvp_location;
+static GLuint modelview_location;
 
 int sg_rendering_for_shadow = 0;
-
-extern GLuint lighting_enabled_location;
-extern GLuint texturing_enabled_location;
-extern GLuint surf_texture_location;
 
 void
 sg_init(int w, int h)

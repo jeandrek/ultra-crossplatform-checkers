@@ -38,6 +38,16 @@ translation_matrix(float x, float y, float z)
 }
 
 matrix4f
+scaling_matrix(float x, float y, float z)
+{
+	return ((matrix4f)
+		{{x, 0, 0, 0},
+		 {0, y, 0, 0},
+		 {0, 0, z, 0},
+		 {0, 0, 0, 1}});
+}
+
+matrix4f
 rotation_matrix(float angle, float x, float y, float z)
 {
 	float c = cosf(angle);

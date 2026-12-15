@@ -39,6 +39,7 @@
 #include "sprite.h"
 #include "scenegraph.h"
 #include "texture.h"
+#include "matrix.h"
 
 #ifndef __psp__
 static float sprite_verts[] = {
@@ -112,29 +113,34 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 		       2, 0, sprite_verts);
 	sceGuDisable(GU_TEXTURE_2D);
 	sceGuEnable(GU_DEPTH_TEST);
-#elif defined(USE_GL_ES)
 #else
 	float aspect = (float)scenegraph->width / (float)scenegraph->height;
+	matrix4f scale, trans;
+
+	if (sg_rendering_for_shadow) return;
 
 #ifdef USE_SHADERS
 	sg_shaders_set_lighting_enabled(0);
-#endif
+#else
 	glDisable(GL_LIGHTING);
+#endif
 	glDisable(GL_DEPTH_TEST);
+#ifdef USE_GL_ES
+	glDisableVertexAttribArray(normal_location);
+	glEnableVertexAttribArray(texcoord_location);
+#else
 	glDisableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+#endif
 
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-	glOrtho(-aspect, aspect, -1, 1, -1, 1);
+	sg_set_matrix(SG_PROJECTION,
+		      scaling_matrix(1/aspect, 1, 1));
 
-	glMatrixMode(GL_MODELVIEW);
-	glPushMatrix();
-	glLoadIdentity();
-	glTranslatef(sprite->x, sprite->y, 0);
-	glScalef(sprite->scale * sprite->width/scenegraph->height,
-		 sprite->scale * sprite->height/scenegraph->height, 1);
+	scale = scaling_matrix(sprite->scale * sprite->width/scenegraph->height,
+			       sprite->scale * sprite->height/scenegraph->height,
+			       1);
+	trans = translation_matrix(sprite->x, sprite->y, 0);
+	sg_set_matrix(SG_MODELVIEW, product_matrix(trans, scale));
 
 	if (sprite->texture != NULL) {
 #ifdef USE_SHADERS
@@ -143,6 +149,17 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 		glEnable(GL_TEXTURE_2D);
 		glBindTexture(GL_TEXTURE_2D, sprite->texture->gl_tex);
 	}
+#ifdef USE_GL_ES
+	glUniform4f(color_location,
+		    (sprite->base_color & 0xff)/255.0,
+		    ((sprite->base_color >> 8) & 0xff)/255.0,
+		    ((sprite->base_color >> 16) & 0xff)/255.0,
+		    (sprite->base_color >> 24)/255.0);
+
+	glVertexAttribPointer(position_location, 2, GL_FLOAT, GL_FALSE, 0, sprite_verts);
+	glVertexAttribPointer(texcoord_location, 2, GL_FLOAT, GL_FALSE, 0, sprite->tex_coord);
+	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, sprite_indices);
+#else
 	glColor4f((sprite->base_color & 0xff)/255.0,
 		  ((sprite->base_color >> 8) & 0xff)/255.0,
 		  ((sprite->base_color >> 16) & 0xff)/255.0,
@@ -151,11 +168,7 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 	glVertexPointer(2, GL_FLOAT, 0, sprite_verts);
 	glTexCoordPointer(2, GL_FLOAT, 0, sprite->tex_coord);
 	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, sprite_indices);
-
-	glPopMatrix();
-	glMatrixMode(GL_PROJECTION);
-	glPopMatrix();
-	glMatrixMode(GL_MODELVIEW);
+#endif
 
 	if (sprite->texture != NULL) {
 		glDisable(GL_TEXTURE_2D);
@@ -163,12 +176,18 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 		sg_shaders_set_texturing_enabled(0);
 #endif
 	}
-	glEnable(GL_LIGHTING);
 #ifdef USE_SHADERS
 	sg_shaders_set_lighting_enabled(1);
+#else
+	glEnable(GL_LIGHTING);
 #endif
 	glEnable(GL_DEPTH_TEST);
+#ifdef USE_GL_ES
+	glDisableVertexAttribArray(texcoord_location);
+	glEnableVertexAttribArray(normal_location);
+#else
 	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 	glEnableClientState(GL_NORMAL_ARRAY);
+#endif
 #endif
 }
