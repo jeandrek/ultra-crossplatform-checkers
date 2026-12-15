@@ -4,6 +4,7 @@ uniform mat4 modelview;
 uniform mat4 view;
 uniform mat4 shadow_view;
 uniform mat4 shadow_proj;
+uniform vec4 light0_pos;
 in vec3 position;
 in vec3 normal;
 in vec2 texcoord;
@@ -19,7 +20,9 @@ void main()
   pos_shadow = vec4(vec3(pos_shadow.x/pos_shadow.w, pos_shadow.y/pos_shadow.w, pos_shadow.z/pos_shadow.w), 1);
   shadow_texcoord = vec3(pos_shadow.x*0.5, pos_shadow.y*0.5, pos_shadow.z*0.5) + vec3(0.5, 0.5, 0.5);
 
-  diffuse_fac = clamp(dot(normal, vec3(0.707,0.707,0.0)), 0.0, 1.0);
+  vec3 light_dir = normalize(vec3(light0_pos - pos_eye));
+  mat3 normal_mat = inverse(transpose(mat3(modelview)));
+  diffuse_fac = clamp(dot(normal_mat*normal, light_dir), 0.0, 1.0);
   frag_texcoord = texcoord;
   gl_Position = mvp * vec4(position, 1);
 }

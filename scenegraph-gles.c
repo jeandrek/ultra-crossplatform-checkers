@@ -30,12 +30,11 @@
 #include <math.h>
 #include <stdint.h>
 
+#include <GLES2/gl2.h>
+
 #include "checkers.h"
 #include "scenegraph.h"
 #include "texture.h"
-
-#include <GLES2/gl2.h>
-
 #include "matrix.h"
 
 static int width, height;
@@ -46,6 +45,7 @@ GLuint texcoord_location;
 GLuint color_location;
 GLuint mvp_location;
 static GLuint modelview_location;
+static GLuint light0_pos_location;
 
 int sg_rendering_for_shadow = 0;
 
@@ -72,6 +72,7 @@ sg_init(int w, int h)
 	texcoord_location = glGetAttribLocation(sg_program, "texcoord");
 	mvp_location = glGetUniformLocation(sg_program, "mvp");
 	modelview_location = glGetUniformLocation(sg_program, "modelview");
+	light0_pos_location = glGetUniformLocation(sg_program, "light0_pos");
 	color_location = glGetUniformLocation(sg_program, "color");
 	surf_texture_location = glGetUniformLocation(sg_program, "surf_texture");
 	texturing_enabled_location = glGetUniformLocation(sg_program, "texturing_enabled");
@@ -94,13 +95,6 @@ sg_resize(int w, int h)
 void
 sg_init_scenegraph(struct scenegraph *scenegraph)
 {
-	if (scenegraph->light0_enabled) {
-		/* glMatrixMode(GL_MODELVIEW); */
-		/* glLoadIdentity(); */
-		/* glEnable(GL_LIGHTING); */
-		/* glEnable(GL_LIGHT0); */
-		/* glEnable(GL_COLOR_MATERIAL); */
-	}
 	scenegraph->width = width;
 	scenegraph->height = height;
 }
@@ -123,10 +117,6 @@ static GLuint cur_mvp_location;
 void
 sg_render(struct scenegraph *scenegraph)
 {
-	GLfloat light_pos[] = {
-		scenegraph->light0_x, scenegraph->light0_y,
-		scenegraph->light0_z, 1
-	};
 	glClearColor(0, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
 
@@ -137,10 +127,6 @@ sg_render(struct scenegraph *scenegraph)
 					   (float)width/(float)height,
 					   scenegraph->near_plane,
 					   scenegraph->far_plane);
-		/* glMatrixMode(GL_PROJECTION); */
-		/* glLoadMatrixf(&projection); */
-		/* glMatrixMode(GL_MODELVIEW); */
-		/* glLoadIdentity(); */
 	}
 
 	matrix4f rot1 = rotation_matrix(-scenegraph->cam_dir_vert, 1, 0, 0);
@@ -153,8 +139,18 @@ sg_render(struct scenegraph *scenegraph)
 
 	sg_set_matrix(SG_MODELVIEW, view); /* XXX */
 
+	if (scenegraph->light0_enabled) {
+		vector4f light_pos = ((vector4f){scenegraph->light0_x, scenegraph->light0_y,
+						  scenegraph->light0_z, 1});
+		matrix4f view_t = transpose_matrix(view);
+		glUniform4f(light0_pos_location,
+			    dot(view_t.col0, light_pos),
+			    dot(view_t.col1, light_pos),
+			    dot(view_t.col2, light_pos),
+			    dot(view_t.col3, light_pos));
+	}
+
 	sg_shadow_mapping_begin_render();
-	//glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
 	}

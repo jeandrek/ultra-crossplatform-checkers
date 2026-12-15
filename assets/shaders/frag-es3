@@ -21,7 +21,7 @@ void main()
       mediump float s = texture(shadow_map, shadow_texcoord);
       d *= s;
     }
-    frag_color = vec4(vec3(d), 1) * surf_color;
+    frag_color = clamp(vec4(vec3(d), 1) * surf_color, 0.0, 1.0);
     frag_color += vec4(0.2 * vec3(surf_color), 0);
     frag_color = clamp(frag_color, 0.0, 1.0);
   } else {
