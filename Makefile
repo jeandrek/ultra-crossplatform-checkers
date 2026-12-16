@@ -29,6 +29,8 @@ install: $(PROGRAM)
 	mkdir -p $(PREFIX)/games
 	mkdir -p $(DATADIR)/assets/textures
 	mkdir -p $(DATADIR)/assets/models
+	mkdir -p $(DATADIR)/assets/shaders
 	install -m 755 $(PROGRAM) $(PREFIX)/games
 	install -m 644 assets/textures/* $(DATADIR)/assets/textures
 	install -m 644 assets/models/* $(DATADIR)/assets/models
+	install -m 644 assets/shaders/* $(DATADIR)/assets/shaders
