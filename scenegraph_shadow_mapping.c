@@ -43,6 +43,10 @@
 #include "checkers.h"
 #include "scenegraph.h"
 
+#ifndef GL_COMPARE_REF_TO_TEXTURE
+#define GL_COMPARE_REF_TO_TEXTURE GL_COMPARE_R_TO_TEXTURE
+#endif
+
 #define SHADOW_MAP_SIZE		1024
 
 static GLuint shadow_map_program;
