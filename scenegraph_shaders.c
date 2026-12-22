@@ -40,12 +40,12 @@
 #endif
 
 static const char *vert_src =
-	"#version 140\n"
+	"#version 110\n"
 	"uniform int lighting_enabled;\n"
 	//"varying vec4 pos_eye;\n"
 	//"varying vec3 normal;\n"
 	"varying vec2 texcoord;\n"
-	"varying vec4 color;\n"
+	//"varying vec4 color;\n"
 	"varying float diffuse_fac;\n"
 	"void main()\n"
 	"{\n"
@@ -53,20 +53,20 @@ static const char *vert_src =
 	"  vec3 normal;\n"
 	"  pos_eye = gl_ModelViewMatrix * gl_Vertex;\n"
 	"  normal = gl_NormalMatrix * gl_Normal;\n"
-	"  texcoord = vec2(gl_MultiTexCoord0);\n"
-	"  color = gl_Color;\n"
+	"  gl_TexCoord[0] = vec4(gl_MultiTexCoord0);\n"
+	"  gl_FrontColor = gl_Color;\n"
 	"  vec3 light_dir = normalize(vec3(gl_LightSource[0].position - pos_eye));\n"
-	"  diffuse_fac = clamp(dot(normal, light_dir), 0, 1);\n"
+	"  diffuse_fac = clamp(dot(normal, light_dir), 0.0, 1.0);\n"
 	"  if (lighting_enabled == 1) {\n"
-	"    color = gl_FrontLightProduct[0].diffuse * vec4(vec3(diffuse_fac), 1);\n"
-	"    color += vec4(vec3(gl_FrontLightModelProduct.sceneColor), 0);\n"
-	"    color = clamp(color, 0, 1);\n"
+	"    gl_FrontColor = gl_FrontLightProduct[0].diffuse * vec4(vec3(diffuse_fac), 1);\n"
+	"    gl_FrontColor += vec4(vec3(gl_FrontLightModelProduct.sceneColor), 0);\n"
+	"    gl_FrontColor = clamp(gl_FrontColor, 0.0, 1.0);\n"
 	"  }\n"
 	"  gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;\n"
 	"}\n";
 
 static const char *frag_src =
-	"#version 140\n"
+	"#version 110\n"
 	"uniform int texturing_enabled;\n"
 	"uniform sampler2D texture;\n"
 	//"varying vec4 pos_eye;\n"
@@ -117,10 +117,10 @@ sg_shaders_init(void)
 {
 	GLuint program = glCreateProgram();
 	GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src);
-	GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src);
+	//GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src);
 	GLint status;
 
-	glAttachShader(program, frag_shader);
+	//glAttachShader(program, frag_shader);
 	glAttachShader(program, vert_shader);
 	glLinkProgram(program);
 	glGetProgramiv(program, GL_LINK_STATUS, &status);
