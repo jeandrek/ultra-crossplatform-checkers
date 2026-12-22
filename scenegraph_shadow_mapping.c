@@ -42,6 +42,7 @@
 
 #include "checkers.h"
 #include "scenegraph.h"
+#include "matrix.h"
 
 #ifndef GL_COMPARE_REF_TO_TEXTURE
 #define GL_COMPARE_REF_TO_TEXTURE GL_COMPARE_R_TO_TEXTURE
@@ -56,7 +57,7 @@ static GLuint shadow_map_tex;
 
 static GLuint shadows_enabled_location;
 static GLuint shadow_map_location;
-static GLuint view_location;
+static GLuint inverse_view_location;
 static GLuint shadow_view_location;
 static GLuint shadow_proj_location;
 
@@ -99,7 +100,7 @@ sg_shadow_mapping_init(void)
 
 	shadows_enabled_location = glGetUniformLocation(sg_program, "shadows_enabled");
 	shadow_map_location = glGetUniformLocation(sg_program, "shadow_map");
-	view_location = glGetUniformLocation(sg_program, "view");
+	inverse_view_location = glGetUniformLocation(sg_program, "inverse_view");
 	shadow_view_location = glGetUniformLocation(sg_program, "shadow_view");
 	shadow_proj_location = glGetUniformLocation(sg_program, "shadow_proj");
 
@@ -171,13 +172,13 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 void
 sg_shadow_mapping_begin_render(void)
 {
-	matrix4f view;
+	matrix4f inverse_view;
 
 	if (!sg_shadow_mapping_available()) return;
 
 	/* glGetFloatv(GL_MODELVIEW_MATRIX, view); */
-	view = sg_get_matrix(SG_MODELVIEW);
-	glUniformMatrix4fv(view_location, 1, GL_FALSE, (float *)&view);
+	inverse_view = inverse_matrix(sg_get_matrix(SG_MODELVIEW));
+	glUniformMatrix4fv(inverse_view_location, 1, GL_FALSE, (float *)&inverse_view);
 }
 
 void

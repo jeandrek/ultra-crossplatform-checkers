@@ -1,4 +1,4 @@
-#version 140
+#version 110
 uniform bool lighting_enabled;
 uniform bool texturing_enabled;
 uniform bool shadows_enabled;
@@ -20,7 +20,7 @@ void main()
     }
     gl_FragColor = gl_FrontLightProduct[0].diffuse * vec4(vec3(d), 1);
     gl_FragColor += vec4(vec3(gl_FrontLightModelProduct.sceneColor), 0);
-    gl_FragColor = clamp(gl_FragColor, 0, 1);
+    gl_FragColor = clamp(gl_FragColor, 0.0, 1.0);
   }
   if (texturing_enabled) {
     gl_FragColor *= texture2D(surf_texture, texcoord);
