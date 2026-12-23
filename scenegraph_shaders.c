@@ -52,24 +52,61 @@ GLuint surf_texture_location;
 
 GLuint sg_program;
 
+static int
+check_for_extension(char *name)
+{
+	const char *extensions = (const char *)glGetString(GL_EXTENSIONS);
+	return strstr(extensions, name) != NULL;
+}
+
 int
 sg_shaders_available(void)
 {
-#ifdef _WIN32
-	return glUseProgram != NULL;
-#else
-	return 1;
-#endif
+	static int checked = 0;
+	static int present;
+	if (!checked) {
+		present = check_for_extension("GL_ARB_shader_objects");
+		checked = 1;
+	}
+	return present;
+}
+
+int
+sg_vertex_shaders_available(void)
+{
+	static int checked = 0;
+	static int present;
+	if (!checked) {
+		present = check_for_extension("GL_ARB_vertex_shader");
+		checked = 1;
+	}
+	return present;
+}
+
+int
+sg_fragment_shaders_available(void)
+{
+	static int checked = 0;
+	static int present;
+	if (!checked) {
+		present = check_for_extension("GL_ARB_fragment_shader");
+		checked = 1;
+	}
+	return present;
 }
 
 int
 sg_fbos_available(void)
 {
-#ifdef _WIN32
-	return glGenFramebuffers != NULL;
-#else
-	return 1;
-#endif
+	static int checked = 0;
+	static int present;
+	if (!checked) {
+		present =
+			check_for_extension("GL_EXT_framebuffer_object")
+			|| check_for_extension("GL_ARB_framebuffer_object");
+		checked = 1;
+	}
+	return present;
 }
 
 static GLuint
@@ -103,20 +140,25 @@ compile_shader(GLenum type, const char *src, size_t len)
 unsigned int
 sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 {
-	size_t vert_src_len, frag_src_len;
-	char *vert_src = asset_read(vert_name, SHADER, &vert_src_len);
-	char *frag_src = asset_read(frag_name, SHADER, &frag_src_len);
 	GLuint program = glCreateProgram();
-	GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src, vert_src_len);
-	GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src, frag_src_len);
 	GLint log_size;
 	GLint status;
 
-	asset_free(vert_src);
-	asset_free(frag_src);
+	if (sg_vertex_shaders_available()) {
+		size_t vert_src_len;
+		char *vert_src = asset_read(vert_name, SHADER, &vert_src_len);
+		GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src, vert_src_len);
+		asset_free(vert_src);
+		glAttachShader(program, vert_shader);
+	}
+	if (sg_fragment_shaders_available()) {
+		size_t frag_src_len;
+		char *frag_src = asset_read(frag_name, SHADER, &frag_src_len);
+		GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src, frag_src_len);
+		asset_free(frag_src);
+		glAttachShader(program, frag_shader);
+	}
 
-	glAttachShader(program, frag_shader);
-	glAttachShader(program, vert_shader);
 	glLinkProgram(program);
 	glGetProgramiv(program, GL_INFO_LOG_LENGTH, &log_size);
 	glGetProgramiv(program, GL_LINK_STATUS, &status);
