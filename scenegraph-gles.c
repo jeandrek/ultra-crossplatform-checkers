@@ -142,7 +142,6 @@ sg_render(struct scenegraph *scenegraph)
 			    dot(view_t.col3, light_pos));
 	}
 
-	sg_shadow_mapping_begin_render();
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
 	}

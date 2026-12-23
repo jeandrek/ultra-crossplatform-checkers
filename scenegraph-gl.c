@@ -129,9 +129,6 @@ sg_render(struct scenegraph *scenegraph)
 		glEnable(GL_LIGHT0);
 		glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
 	}
-#ifdef USE_SHADERS
-	sg_shadow_mapping_begin_render();
-#endif
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
 	}

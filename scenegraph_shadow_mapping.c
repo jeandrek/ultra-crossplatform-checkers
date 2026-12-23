@@ -162,11 +162,6 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 }
 
 void
-sg_shadow_mapping_begin_render(void)
-{
-}
-
-void
 sg_shadow_mapping_set_shadows_enabled(int enabled)
 {
 	if (!sg_shadow_mapping_available()) return;
