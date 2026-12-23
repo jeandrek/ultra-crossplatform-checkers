@@ -62,8 +62,8 @@ sg_init(int w, int h)
 			    SHADERS_DIR "vert-es3" : SHADERS_DIR "vert-es2");
 	frag_shader_name = (gl_es_major_ver >= 3 ?
 			    SHADERS_DIR "frag-es3" : SHADERS_DIR "frag-es2");
-	sg_program = sg_shaders_compile_program(vert_shader_name,
-						frag_shader_name);
+	sg_program = sg_shaders_compile_program(&vert_shader_name, 1,
+						&frag_shader_name, 1);
 	glUseProgram(sg_program);
 	position_location = glGetAttribLocation(sg_program, "position");
 	normal_location = glGetAttribLocation(sg_program, "normal");

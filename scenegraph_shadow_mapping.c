@@ -81,9 +81,17 @@ sg_shadow_mapping_available(void)
 void
 sg_shadow_mapping_init(void)
 {
-	const char *vert_shader_name;
+	const char *vert_shader_name, *frag_shader_name;
 
 	if (!sg_shadow_mapping_available()) return;
+
+	shadows_enabled_location = glGetUniformLocation(sg_program, "shadows_enabled");
+	shadow_map_location = glGetUniformLocation(sg_program, "shadow_map");
+	shadow_view_location = glGetUniformLocation(sg_program, "shadow_view");
+	shadow_proj_location = glGetUniformLocation(sg_program, "shadow_proj");
+
+	glUniform1i(shadows_enabled_location, 1);
+	glUniform1i(shadow_map_location, 1);
 
 	glGenFramebuffers(1, &shadow_fbo);
 	glGenTextures(1, &shadow_map_tex);
@@ -101,22 +109,14 @@ sg_shadow_mapping_init(void)
 		     GL_DEPTH_COMPONENT, GL_UNSIGNED_SHORT, dummy_pixels);
 	glActiveTexture(GL_TEXTURE0);
 
-	shadows_enabled_location = glGetUniformLocation(sg_program, "shadows_enabled");
-	shadow_map_location = glGetUniformLocation(sg_program, "shadow_map");
-	shadow_view_location = glGetUniformLocation(sg_program, "shadow_view");
-	shadow_proj_location = glGetUniformLocation(sg_program, "shadow_proj");
-
-	glUniform1i(shadows_enabled_location, 1);
-	glUniform1i(shadow_map_location, 1);
-
 #ifdef USE_GL_ES
 	vert_shader_name = SHADERS_DIR "vert-shadow-map-es3";
 #else
 	vert_shader_name = SHADERS_DIR "vert-shadow-map";
 #endif
-	shadow_map_program =
-		sg_shaders_compile_program(vert_shader_name,
-					   SHADERS_DIR "frag-shadow-map");
+	frag_shader_name = SHADERS_DIR "frag-shadow-map";
+	shadow_map_program = sg_shaders_compile_program(&vert_shader_name, 1,
+							&frag_shader_name, 1);
 	shadow_map_program_mvp_location = glGetUniformLocation(shadow_map_program, "mvp");
 }
 

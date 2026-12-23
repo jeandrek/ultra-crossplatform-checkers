@@ -1,0 +1,10 @@
+uniform bool shadows_enabled;
+uniform sampler2DShadow shadow_map;
+varying vec3 shadow_texcoord;
+
+void shadow_mapping()
+{
+  if (shadows_enabled) {
+    gl_FragColor = mix(gl_FrontLightModelProduct.sceneColor, gl_FragColor, shadow2D(shadow_map, shadow_texcoord).r);
+  }
+}

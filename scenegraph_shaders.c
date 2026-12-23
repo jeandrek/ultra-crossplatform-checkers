@@ -126,14 +126,25 @@ sg_fbos_available(void)
 }
 
 static GLuint
-compile_shader(GLenum type, const char *src, size_t len)
+compile_shader(GLenum type, const char **names, size_t count)
 {
 	GLuint shader = glCreateShader(type);
-	GLint src_len = len;
+	GLint *lens = malloc(count * sizeof (GLint));
+	char **srcs = malloc(count * sizeof (char *));
 	GLint log_size;
 	GLint status;
 
-	glShaderSource(shader, 1, &src, &src_len);
+	for (size_t i = 0; i < count; i++) {
+		size_t len;
+		srcs[i] = asset_read(names[i], SHADER, &len);
+		lens[i] = len;
+	}
+	glShaderSource(shader, count, (const GLchar **)srcs, lens);
+	for (size_t i = 0; i < count; i++)
+		asset_free(srcs[i]);
+	free(lens);
+	free(srcs);
+
 	glCompileShader(shader);
 	glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &log_size);
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
@@ -154,25 +165,24 @@ compile_shader(GLenum type, const char *src, size_t len)
 }
 
 unsigned int
-sg_shaders_compile_program(const char *vert_name, const char *frag_name)
+sg_shaders_compile_program(const char **vert_names,
+			   size_t num_vert,
+			   const char **frag_names,
+			   size_t num_frag)
 {
 	GLuint program = glCreateProgram();
 	GLint log_size;
 	GLint status;
 
 	if (sg_vertex_shaders_available()) {
-		size_t vert_src_len;
-		char *vert_src = asset_read(vert_name, SHADER, &vert_src_len);
-		GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src, vert_src_len);
-		asset_free(vert_src);
+		GLuint vert_shader =
+			compile_shader(GL_VERTEX_SHADER, vert_names, num_vert);
 		glAttachShader(program, vert_shader);
 		glDeleteShader(vert_shader);
 	}
 	if (sg_fragment_shaders_available()) {
-		size_t frag_src_len;
-		char *frag_src = asset_read(frag_name, SHADER, &frag_src_len);
-		GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src, frag_src_len);
-		asset_free(frag_src);
+		GLuint frag_shader =
+			compile_shader(GL_FRAGMENT_SHADER, frag_names, num_frag);
 		glAttachShader(program, frag_shader);
 		glDeleteShader(frag_shader);
 	}
@@ -198,14 +208,23 @@ sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 void
 sg_shaders_init(void)
 {
+	const char *vert_shader_name = SHADERS_DIR "vert";
+	const char *frag_shader_names[] = {
+		SHADERS_DIR "frag",
+		SHADERS_DIR "null-shadow-mapping"
+	};
+
+	if (sg_fbos_available())
+		frag_shader_names[1] = SHADERS_DIR "shadow-mapping";
+	
 #ifdef _WIN32
 	gl3_win_init();
 #endif
 
 	if (!sg_shaders_available()) return;
 
-	sg_program = sg_shaders_compile_program(SHADERS_DIR "vert",
-						SHADERS_DIR "frag");
+	sg_program = sg_shaders_compile_program(&vert_shader_name, 1,
+						frag_shader_names, 2);
 
 	lighting_enabled_location =
 		glGetUniformLocation(sg_program, "lighting_enabled");

@@ -84,8 +84,10 @@ matrix4f	sg_get_matrix(int id);
 int	sg_shaders_available(void);
 int	sg_fbos_available(void);
 void	sg_render_for_shadow(struct scenegraph *scenegraph);
-unsigned int	sg_shaders_compile_program(const char *vert_name,
-					   const char *frag_name);
+unsigned int	sg_shaders_compile_program(const char **vert_names,
+					   size_t num_vert,
+					   const char **frag_names,
+					   size_t num_frag);
 void	sg_shaders_init(void);
 int	sg_using_scenegraph_program(void);
 void	sg_shaders_set_lighting_enabled(int enabled);
