@@ -34,6 +34,7 @@ PFNGLBINDFRAMEBUFFERPROC glBindFramebuffer;
 PFNGLCOMPILESHADERPROC glCompileShader;
 PFNGLCREATEPROGRAMPROC glCreateProgram;
 PFNGLCREATESHADERPROC glCreateShader;
+PFNGLDELETESHADERPROC glDeleteShader;
 PFNGLFRAMEBUFFERTEXTURE2DPROC glFramebufferTexture2D;
 PFNGLGENFRAMEBUFFERSPROC glGenFramebuffers;
 PFNGLGETPROGRAMINFOLOGPROC glGetProgramInfoLog;
@@ -65,6 +66,7 @@ gl3_win_init(void)
 	INIT_GL_PROC(glCompileShader);
 	INIT_GL_PROC(glCreateProgram);
 	INIT_GL_PROC(glCreateShader);
+	INIT_GL_PROC(glDeleteShader);
 	INIT_GL_PROC(glFramebufferTexture2D);
 	INIT_GL_PROC(glGenFramebuffers);
 	INIT_GL_PROC(glGetProgramInfoLog);

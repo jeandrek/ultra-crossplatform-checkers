@@ -3,10 +3,7 @@
 uniform mat4 mvp;
 uniform mat4 modelview;
 uniform mat4 model;
-
-uniform mat4 shadow_view;
-uniform mat4 shadow_proj;
-
+uniform mat3 normal_mat;
 uniform vec4 light0_pos;
 
 attribute vec3 position;
@@ -22,9 +19,8 @@ void main()
   vec4 pos_eye;
   pos_eye = modelview * vec4(position, 1);
 
-  //vec3 light_dir = normalize(vec3(light0_pos - pos_eye));
-  //lighting = clamp(dot(normal_mat * normal, light_dir), 0.0, 1.0);
-  lighting = clamp(dot(normal, vec3(0.707, 0.707, 0.0)), 0.0, 1.0); // XXX
+  vec3 light_dir = normalize(vec3(light0_pos - pos_eye));
+  lighting = clamp(dot(normal_mat * normal, light_dir), 0.0, 1.0);
   lighting = clamp(lighting + 0.2, 0.0, 1.0);
   frag_texcoord = texcoord;
   gl_Position = mvp * vec4(position, 1);

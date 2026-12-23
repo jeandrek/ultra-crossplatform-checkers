@@ -37,7 +37,7 @@
 matrix4f matrices[SG_MODEL + 1];
 
 #ifndef USE_FIXED_MATRICES
-GLuint mvp_location, modelview_location;
+GLuint mvp_location, modelview_location, normal_mat_location;
 #endif
 GLuint model_location;
 
@@ -48,6 +48,7 @@ sg_matrices_init(void)
 #ifndef USE_FIXED_MATRICES
 	mvp_location = glGetUniformLocation(sg_program, "mvp");
 	modelview_location = glGetUniformLocation(sg_program, "modelview");
+	normal_mat_location = glGetUniformLocation(sg_program, "normal_mat");
 #endif
 	model_location = glGetUniformLocation(sg_program, "model");
 #endif
@@ -76,8 +77,17 @@ sg_set_matrix(int id, matrix4f val)
 	modelview = product_matrix(matrices[SG_VIEW],
 				   matrices[SG_MODEL]);
 	if (id != SG_PROJECTION && sg_using_scenegraph_program()) {
+		matrix4f mv_invtrans =
+			inverse_upper_3x3_part_matrix(transpose_matrix(modelview));
+		float normal_mat[9] = {
+			mv_invtrans.col0.x, mv_invtrans.col0.y, mv_invtrans.col0.z,
+			mv_invtrans.col1.x, mv_invtrans.col1.y, mv_invtrans.col1.z,
+			mv_invtrans.col2.x, mv_invtrans.col2.y, mv_invtrans.col2.z,
+		};
 		glUniformMatrix4fv(modelview_location, 1, GL_FALSE,
 				   (float *)&modelview);
+		glUniformMatrix3fv(normal_mat_location, 1, GL_FALSE,
+				   normal_mat);
 	}
 
 	mvp = product_matrix(matrices[SG_PROJECTION],

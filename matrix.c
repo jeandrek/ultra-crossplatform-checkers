@@ -82,15 +82,15 @@ inverse_upper_3x3_part_matrix(matrix4f m)
 
 	return ((matrix4f)
 		{{(m.col1.y*m.col2.z - m.col2.y*m.col1.z)/det,
-		  (m.col2.x*m.col1.z - m.col1.x*m.col2.z)/det,
-		  (m.col1.x*m.col2.y - m.col2.x*m.col1.y)/det,
+		  (m.col2.y*m.col0.z - m.col0.y*m.col2.z)/det,
+		  (m.col0.y*m.col1.z - m.col1.y*m.col0.z)/det,
 		  0},
-		 {(m.col2.y*m.col0.z - m.col0.y*m.col2.z)/det,
+		 {(m.col2.x*m.col1.z - m.col1.x*m.col2.z)/det,
 		  (m.col0.x*m.col2.z - m.col2.x*m.col0.z)/det,
-		  (m.col2.x*m.col0.y - m.col0.x*m.col2.y)/det,
-		  0},
-		 {(m.col0.y*m.col1.z - m.col1.y*m.col0.z)/det,
 		  (m.col1.x*m.col0.z - m.col0.x*m.col1.z)/det,
+		  0},
+		 {(m.col1.x*m.col2.y - m.col2.x*m.col1.y)/det,
+		  (m.col2.x*m.col0.y - m.col0.x*m.col2.y)/det,
 		  (m.col0.x*m.col1.y - m.col1.x*m.col0.y)/det,
 		  0},
 		 {0, 0, 0, 1}});

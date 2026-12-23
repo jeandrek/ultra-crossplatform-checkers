@@ -24,9 +24,11 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+/*
+ * For ES 2+ (ES 1 is stale but lives in scenegraph-gl.c) -- if OpenGL
+ * core is needed, this can easily become the core version as well.
+ */
+
 #include <math.h>
 #include <stdint.h>
 
