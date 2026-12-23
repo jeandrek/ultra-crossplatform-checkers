@@ -49,11 +49,11 @@
 #endif
 
 #ifndef GL_FRAMEBUFFER
-#define GL_FRAMEBUFFER GL_FRAMEBUFFER_EXT
-#define GL_DEPTH_ATTACHMENT GL_DEPTH_ATTACHMENT_EXT
-#define glGenFramebuffers glGenFramebuffersEXT
-#define glBindFramebuffer glBindFramebufferEXT
-#define glFramebufferTexture2D glFramebufferTexture2DEXT
+#define GL_FRAMEBUFFER		GL_FRAMEBUFFER_EXT
+#define GL_DEPTH_ATTACHMENT	GL_DEPTH_ATTACHMENT_EXT
+#define glGenFramebuffers	glGenFramebuffersEXT
+#define glBindFramebuffer	glBindFramebufferEXT
+#define glFramebufferTexture2D	glFramebufferTexture2DEXT
 #endif
 
 #define SHADOW_MAP_SIZE		1024

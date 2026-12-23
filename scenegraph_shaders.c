@@ -50,7 +50,7 @@ GLuint lighting_enabled_location;
 GLuint texturing_enabled_location;
 GLuint surf_texture_location;
 
-GLuint sg_program;
+unsigned sg_program;
 
 static int
 check_for_extension(char *name)
@@ -166,6 +166,7 @@ sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 		GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src, vert_src_len);
 		asset_free(vert_src);
 		glAttachShader(program, vert_shader);
+		glDeleteShader(vert_shader);
 	}
 	if (sg_fragment_shaders_available()) {
 		size_t frag_src_len;
@@ -173,6 +174,7 @@ sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 		GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src, frag_src_len);
 		asset_free(frag_src);
 		glAttachShader(program, frag_shader);
+		glDeleteShader(frag_shader);
 	}
 
 	glLinkProgram(program);
