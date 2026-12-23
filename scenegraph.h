@@ -102,7 +102,7 @@ void	sg_shadow_mapping_set_shadows_enabled(int enabled);
 
 extern int	sg_rendering_for_shadow;
 
-extern unsigned long	sg_program;
+extern unsigned	sg_program;
 
 extern unsigned	matrix_locations[SG_MODELVIEW + 1];
 

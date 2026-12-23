@@ -68,7 +68,7 @@ sg_fbos_available(void)
 #ifdef _WIN32
 	return glGenFramebuffers != NULL;
 #else
-	return 0;
+	return 1;
 #endif
 }
 
@@ -115,7 +115,7 @@ sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 	asset_free(vert_src);
 	asset_free(frag_src);
 
-	//glAttachShader(program, frag_shader);
+	glAttachShader(program, frag_shader);
 	glAttachShader(program, vert_shader);
 	glLinkProgram(program);
 	glGetProgramiv(program, GL_INFO_LOG_LENGTH, &log_size);

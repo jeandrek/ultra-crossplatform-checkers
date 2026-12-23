@@ -9,7 +9,7 @@ void main()
 {
   gl_FragColor = gl_Color;
   if (lighting_enabled && shadows_enabled) {
-    gl_FragColor *= shadow2D(shadow_map, shadow_texcoord).r;
+    gl_FragColor = mix(gl_FrontLightModelProduct.sceneColor, gl_Color, shadow2D(shadow_map, shadow_texcoord).r);
   }
   if (texturing_enabled) {
     gl_FragColor *= texture2D(surf_texture, gl_TexCoord[0].xy);
