@@ -1,12 +1,15 @@
 #version 100
+
 varying mediump float lighting;
 varying mediump vec2 frag_texcoord;
 varying mediump vec3 shadow_texcoord;
+
 uniform mediump vec4 color;
 uniform bool lighting_enabled;
 uniform bool texturing_enabled;
 uniform bool shadows_enabled;
 uniform sampler2D surf_texture;
+
 void main()
 {
   mediump vec4 surf_color = color;

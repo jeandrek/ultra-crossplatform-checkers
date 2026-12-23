@@ -75,11 +75,7 @@ static const short dummy_pixels[SHADOW_MAP_SIZE*SHADOW_MAP_SIZE] = {0};
 static inline int
 sg_shadow_mapping_available(void)
 {
-#ifdef USE_GL_ES
-	return gl_es_major_ver >= 3;
-#else
 	return sg_fbos_available();
-#endif
 }
 
 void
@@ -152,12 +148,7 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 
 	glViewport(0, 0, SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
 	glClear(GL_DEPTH_BUFFER_BIT);
-#ifdef USE_FIXED_MATRICES
 	sg_render_for_shadow(scenegraph);
-#else
-	sg_render_for_shadow(scenegraph, shadow_map_program_mvp_location,
-			     proj, view);
-#endif
 	glViewport(0, 0, scenegraph->width, scenegraph->height);
 
 	glDisable(GL_POLYGON_OFFSET_FILL);

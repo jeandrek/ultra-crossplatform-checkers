@@ -43,8 +43,6 @@ GLuint position_location;
 GLuint normal_location;
 GLuint texcoord_location;
 GLuint color_location;
-GLuint mvp_location;
-static GLuint modelview_location;
 static GLuint light0_pos_location;
 
 int sg_rendering_for_shadow = 0;
@@ -70,13 +68,13 @@ sg_init(int w, int h)
 	position_location = glGetAttribLocation(sg_program, "position");
 	normal_location = glGetAttribLocation(sg_program, "normal");
 	texcoord_location = glGetAttribLocation(sg_program, "texcoord");
-	mvp_location = glGetUniformLocation(sg_program, "mvp");
-	modelview_location = glGetUniformLocation(sg_program, "modelview");
 	light0_pos_location = glGetUniformLocation(sg_program, "light0_pos");
 	color_location = glGetUniformLocation(sg_program, "color");
 	surf_texture_location = glGetUniformLocation(sg_program, "surf_texture");
 	texturing_enabled_location = glGetUniformLocation(sg_program, "texturing_enabled");
 	lighting_enabled_location = glGetUniformLocation(sg_program, "lighting_enabled");
+
+	sg_matrices_init();
 
 	sg_shadow_mapping_init();
 
@@ -110,10 +108,6 @@ sg_update(struct scenegraph *scenegraph)
 	}
 }
 
-static matrix4f projection;
-static matrix4f view;
-static GLuint cur_mvp_location;
-
 void
 sg_render(struct scenegraph *scenegraph)
 {
@@ -122,11 +116,11 @@ sg_render(struct scenegraph *scenegraph)
 
 	if (scenegraph->cam3d_enabled) {
 		sg_shadow_mapping_render_map(scenegraph);
-		projection =
-			perspective_matrix(scenegraph->fov * M_PI/180,
-					   (float)width/(float)height,
-					   scenegraph->near_plane,
-					   scenegraph->far_plane);
+		sg_set_matrix(SG_PROJECTION,
+			      perspective_matrix(scenegraph->fov * M_PI/180,
+						 (float)width/(float)height,
+						 scenegraph->near_plane,
+						 scenegraph->far_plane));
 	}
 
 	matrix4f rot1 = rotation_matrix(-scenegraph->cam_dir_vert, 1, 0, 0);
@@ -134,11 +128,9 @@ sg_render(struct scenegraph *scenegraph)
 	matrix4f trans = translation_matrix(-scenegraph->cam_x,
 					    -scenegraph->cam_y,
 					    -scenegraph->cam_z);
-	view = product_matrix(product_matrix(rot1, rot2), trans);
-	cur_mvp_location = mvp_location;
-
-	sg_set_matrix(SG_MODELVIEW, view); /* XXX */
-
+	matrix4f view = product_matrix(product_matrix(rot1, rot2), trans);
+	sg_set_matrix(SG_VIEW, view);
+	//sg_set_matrix(SG_MODEL, scaling_matrix(1, 1, 1));
 	if (scenegraph->light0_enabled) {
 		vector4f light_pos = ((vector4f){scenegraph->light0_x, scenegraph->light0_y,
 						  scenegraph->light0_z, 1});
@@ -157,14 +149,8 @@ sg_render(struct scenegraph *scenegraph)
 }
 
 void
-sg_render_for_shadow(struct scenegraph *scenegraph,
-		     unsigned int shadow_mvp_location,
-		     matrix4f shadow_projection,
-		     matrix4f shadow_view)
+sg_render_for_shadow(struct scenegraph *scenegraph)
 {
-	cur_mvp_location = shadow_mvp_location;
-	projection = shadow_projection;
-	view = shadow_view;
 	sg_rendering_for_shadow = 1;
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
@@ -192,13 +178,7 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 			    (obj->color >> 24)/255.0);
 
 	matrix4f model = translation_matrix(obj->x, obj->y, obj->z);
-	matrix4f modelview = product_matrix(view, model);
-	matrix4f mvp = product_matrix(projection, product_matrix(view, model));
-
-	glUniformMatrix4fv(cur_mvp_location, 1, GL_FALSE, (float *)&mvp);
-	if (sg_using_scenegraph_program())
-		glUniformMatrix4fv(modelview_location, 1, GL_FALSE,
-				   (float *)&modelview);
+	sg_set_matrix(SG_MODEL, model);
 
 	glEnableVertexAttribArray(position_location);
 	glEnableVertexAttribArray(normal_location);

@@ -117,6 +117,7 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 	sceGuEnable(GU_DEPTH_TEST);
 #else
 	float aspect = (float)scenegraph->width / (float)scenegraph->height;
+	matrix4f old_proj, old_view;
 	matrix4f scale, trans;
 
 #ifdef USE_SHADERS
@@ -134,6 +135,9 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 	glDisableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 #endif
+
+	old_proj = sg_get_matrix(SG_PROJECTION);
+	old_view = sg_get_matrix(SG_VIEW);
 
 	sg_set_matrix(SG_PROJECTION,
 		      scaling_matrix(1/aspect, 1, 1));
@@ -180,6 +184,10 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 		sg_shaders_set_texturing_enabled(0);
 #endif
 	}
+
+	sg_set_matrix(SG_PROJECTION, old_proj);
+	sg_set_matrix(SG_VIEW, old_view);
+
 #ifdef USE_SHADERS
 	sg_shaders_set_lighting_enabled(1);
 #else

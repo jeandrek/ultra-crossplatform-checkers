@@ -1,16 +1,22 @@
 #version 100
+
 uniform mat4 mvp;
 uniform mat4 modelview;
-uniform mat4 view;
+uniform mat4 model;
+
 uniform mat4 shadow_view;
 uniform mat4 shadow_proj;
+
 uniform vec4 light0_pos;
+
 attribute vec3 position;
 attribute vec3 normal;
 attribute vec2 texcoord;
+
 varying mediump float lighting;
 varying mediump vec2 frag_texcoord;
 varying mediump vec3 shadow_texcoord;
+
 void main()
 {
   vec4 pos_eye;

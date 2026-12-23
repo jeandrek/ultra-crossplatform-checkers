@@ -56,9 +56,8 @@ sg_matrices_init(void)
 void
 sg_set_matrix(int id, matrix4f val)
 {
-#if defined(USE_FIXED_MATRICES)
 	matrix4f modelview;
-#else
+#ifndef USE_FIXED_MATRICES
 	matrix4f mvp;
 #endif
 
@@ -76,18 +75,22 @@ sg_set_matrix(int id, matrix4f val)
 #else
 	modelview = product_matrix(matrices[SG_VIEW],
 				   matrices[SG_MODEL]);
-	if (id != SG_PROJECTION) {
+	if (id != SG_PROJECTION && sg_using_scenegraph_program()) {
 		glUniformMatrix4fv(modelview_location, 1, GL_FALSE,
 				   (float *)&modelview);
 	}
 
 	mvp = product_matrix(matrices[SG_PROJECTION],
 			     modelview);
-	glUniformMatrix4fv(mvp_location, 1, GL_FALSE, (float *)&mvp);
+
+	int program;		/* XXX */
+	glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+	glUniformMatrix4fv(glGetUniformLocation(program, "mvp"),
+			   1, GL_FALSE, (float *)&mvp);
 #endif
 
 #ifdef USE_SHADERS
-	if (id == SG_MODEL) {
+	if (id == SG_MODEL && sg_using_scenegraph_program()) {
 		glUniformMatrix4fv(model_location, 1, GL_FALSE,
 				   (float *)&matrices[SG_MODEL]);
 	}

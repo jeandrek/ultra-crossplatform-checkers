@@ -62,6 +62,9 @@ check_for_extension(char *name)
 int
 sg_shaders_available(void)
 {
+#ifdef USE_GL_ES2
+	return 1;
+#else
 	static int checked = 0;
 	static int present;
 	if (!checked) {
@@ -69,11 +72,15 @@ sg_shaders_available(void)
 		checked = 1;
 	}
 	return present;
+#endif
 }
 
 int
 sg_vertex_shaders_available(void)
 {
+#ifdef USE_GL_ES2
+	return 1;
+#else
 	static int checked = 0;
 	static int present;
 	if (!checked) {
@@ -81,11 +88,15 @@ sg_vertex_shaders_available(void)
 		checked = 1;
 	}
 	return present;
+#endif
 }
 
 int
 sg_fragment_shaders_available(void)
 {
+#ifdef USE_GL_ES2
+	return 1;
+#else
 	static int checked = 0;
 	static int present;
 	if (!checked) {
@@ -93,11 +104,15 @@ sg_fragment_shaders_available(void)
 		checked = 1;
 	}
 	return present;
+#endif
 }
 
 int
 sg_fbos_available(void)
 {
+#ifdef USE_GL_ES2
+	return gl_es_major_ver >= 3;
+#else
 	static int checked = 0;
 	static int present;
 	if (!checked) {
@@ -107,6 +122,7 @@ sg_fbos_available(void)
 		checked = 1;
 	}
 	return present;
+#endif
 }
 
 static GLuint
