@@ -30,3 +30,6 @@ change the Android SDK tool paths if necessary.  You will also need a keystore
 for signing.  Then run `make -f Makefile.android KEYSTORE=<path to keystore>`.
 
 For OS X, build with `make -f Makefile.osx`; Bonjour is enabled by default.
+
+Building against OpenGL &lt; 3 (and in some cases building *for* old OpenGL;
+this is probably something to be fixed) may require adding `USE_SHADERS=0`.

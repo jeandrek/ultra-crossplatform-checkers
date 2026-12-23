@@ -29,131 +29,156 @@
 #include <string.h>
 
 #if defined(USE_GL_ES)
-#include <GLES/gl.h>		/* XXX */
+#include <GLES2/gl2.h>
 #define glFrustum glFrustumf
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
 #else
-#define GL_GLEXT_PROTOTYPES
-#include <GL/gl.h>
-#include <GL/glext.h>
+#include "gl3.h"
 #endif
 
-static const char *vert_src =
-	"#version 110\n"
-	"uniform int lighting_enabled;\n"
-	//"varying vec4 pos_eye;\n"
-	//"varying vec3 normal;\n"
-	"varying vec2 texcoord;\n"
-	//"varying vec4 color;\n"
-	"varying float diffuse_fac;\n"
-	"void main()\n"
-	"{\n"
-	"  vec4 pos_eye;\n"
-	"  vec3 normal;\n"
-	"  pos_eye = gl_ModelViewMatrix * gl_Vertex;\n"
-	"  normal = gl_NormalMatrix * gl_Normal;\n"
-	"  gl_TexCoord[0] = vec4(gl_MultiTexCoord0);\n"
-	"  gl_FrontColor = gl_Color;\n"
-	"  vec3 light_dir = normalize(vec3(gl_LightSource[0].position - pos_eye));\n"
-	"  diffuse_fac = clamp(dot(normal, light_dir), 0.0, 1.0);\n"
-	"  if (lighting_enabled == 1) {\n"
-	"    gl_FrontColor = gl_FrontLightProduct[0].diffuse * vec4(vec3(diffuse_fac), 1);\n"
-	"    gl_FrontColor += vec4(vec3(gl_FrontLightModelProduct.sceneColor), 0);\n"
-	"    gl_FrontColor = clamp(gl_FrontColor, 0.0, 1.0);\n"
-	"  }\n"
-	"  gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;\n"
-	"}\n";
+#include "checkers.h"
+#include "asset.h"
+#include "scenegraph.h"
 
-static const char *frag_src =
-	"#version 110\n"
-	"uniform int texturing_enabled;\n"
-	"uniform sampler2D texture;\n"
-	//"varying vec4 pos_eye;\n"
-	//"varying vec3 normal;\n"
-	"varying vec2 texcoord;\n"
-	"varying vec4 color;\n"
-	"varying float diffuse_fac;\n"
-	"void main()\n"
-	"{\n"
-	"  gl_FragColor = color;\n"
-	"  if (texturing_enabled == 1) {\n"
-	"    gl_FragColor *= texture2D(texture, texcoord);\n"
-	"  }\n"
-	"}\n";
+#ifdef __ANDROID__
+#include <android/log.h>
+#define fprintf(x, ...) __android_log_print(ANDROID_LOG_INFO, "Checkers", __VA_ARGS__)
+#endif
 
-static GLuint lighting_enabled_location;
-static GLuint texturing_enabled_location;
-static GLuint texture_location;
+GLuint lighting_enabled_location;
+GLuint texturing_enabled_location;
+GLuint surf_texture_location;
+
+GLuint sg_program;
+
+int
+sg_shaders_available(void)
+{
+#ifdef _WIN32
+	return glUseProgram != NULL;
+#else
+	return 1;
+#endif
+}
+
+int
+sg_fbos_available(void)
+{
+#ifdef _WIN32
+	return glGenFramebuffers != NULL;
+#else
+	return 0;
+#endif
+}
 
 static GLuint
-compile_shader(GLenum type, const char *src)
+compile_shader(GLenum type, const char *src, size_t len)
 {
 	GLuint shader = glCreateShader(type);
-	GLint len = strlen(src);
+	GLint src_len = len;
+	GLint log_size;
 	GLint status;
 
-	glShaderSource(shader, 1, &src, &len);
+	glShaderSource(shader, 1, &src, &src_len);
 	glCompileShader(shader);
+	glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &log_size);
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
-	if (!status) {
-		GLint log_size;
+	if (log_size > 0) {
 		char *log;
-		glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &log_size);
 		log = malloc(log_size);
 		glGetShaderInfoLog(shader, log_size, NULL, log);
-		fprintf(stderr, "checkers: %s shader compilation error\n%s\n",
-			type == GL_VERTEX_SHADER ? "vertex" : "fragment",
-			log);
+		fprintf(stderr, "checkers: shader compilation log:\n%s\n", log);
 		free(log);
+	}
+	if (!status) {
+		fprintf(stderr, "checkers: %s shader compilation failed\n",
+			type == GL_VERTEX_SHADER ? "vertex" : "fragment");
 		exit(1);
 	}
 
 	return shader;
 }
 
-void
-sg_shaders_init(void)
+unsigned int
+sg_shaders_compile_program(const char *vert_name, const char *frag_name)
 {
+	size_t vert_src_len, frag_src_len;
+	char *vert_src = asset_read(vert_name, SHADER, &vert_src_len);
+	char *frag_src = asset_read(frag_name, SHADER, &frag_src_len);
 	GLuint program = glCreateProgram();
-	GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src);
-	//GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src);
+	GLuint vert_shader = compile_shader(GL_VERTEX_SHADER, vert_src, vert_src_len);
+	GLuint frag_shader = compile_shader(GL_FRAGMENT_SHADER, frag_src, frag_src_len);
+	GLint log_size;
 	GLint status;
+
+	asset_free(vert_src);
+	asset_free(frag_src);
 
 	//glAttachShader(program, frag_shader);
 	glAttachShader(program, vert_shader);
 	glLinkProgram(program);
+	glGetProgramiv(program, GL_INFO_LOG_LENGTH, &log_size);
 	glGetProgramiv(program, GL_LINK_STATUS, &status);
-	if (!status) {
-		GLint log_size;
+	if (log_size > 0) {
 		char *log;
-		glGetProgramiv(program, GL_INFO_LOG_LENGTH, &log_size);
 		log = malloc(log_size);
 		glGetProgramInfoLog(program, log_size, NULL, log);
-		fprintf(stderr, "checkers: linking error\n%s\n", log);
+		fprintf(stderr, "checkers: program linking log:\n%s\n", log);
 		free(log);
+	}
+	if (!status) {
+		fprintf(stderr, "checkers: program linking failed\n");
 		exit(1);
 	}
 
+	return program;
+}
+
+void
+sg_shaders_init(void)
+{
+#ifdef _WIN32
+	gl3_win_init();
+#endif
+
+	if (!sg_shaders_available()) return;
+
+	sg_program = sg_shaders_compile_program(SHADERS_DIR "vert",
+						SHADERS_DIR "frag");
+
 	lighting_enabled_location =
-		glGetUniformLocation(program, "lighting_enabled");
+		glGetUniformLocation(sg_program, "lighting_enabled");
 	texturing_enabled_location =
-		glGetUniformLocation(program, "texturing_enabled");
-	texture_location = glGetUniformLocation(program, "texture");
+		glGetUniformLocation(sg_program, "texturing_enabled");
+	surf_texture_location = glGetUniformLocation(sg_program, "surf_texture");
 
-	glUniform1i(texture_location, 0);
+	glUseProgram(sg_program);
 
-	glUseProgram(program);
+	glUniform1i(surf_texture_location, 0);
+
+}
+
+int
+sg_using_scenegraph_program(void)
+{
+	int p;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &p);
+	return p == sg_program;
 }
 
 void
 sg_shaders_set_lighting_enabled(int enabled)
 {
+	if (!sg_shaders_available()) return;
+	if (!sg_using_scenegraph_program()) return;
 	glUniform1i(lighting_enabled_location, enabled);
 }
 
 void
 sg_shaders_set_texturing_enabled(int enabled)
 {
+	if (!sg_shaders_available()) return;
+	if (!sg_using_scenegraph_program()) return;
 	glUniform1i(texturing_enabled_location, enabled);
 }

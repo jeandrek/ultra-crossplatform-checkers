@@ -36,10 +36,9 @@
 #include <pspgu.h>
 #include <pspgum.h>
 #elif defined(USE_GL_ES)
-#include <GLES/gl.h>
+#include <GLES2/gl2.h>
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
 #else
 #include <GL/gl.h>
 #endif

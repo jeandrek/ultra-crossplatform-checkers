@@ -39,10 +39,16 @@
 #include <GL/gl.h>
 #endif
 
+#ifndef USE_FIXED_MATRICES
+#error GL core is not yet supported; define USE_FIXED_MATRICES.
+#endif
+
 #include "scenegraph.h"
 #include "texture.h"
 
 static int width, height;
+
+int sg_rendering_for_shadow = 0;
 
 void
 sg_init(int w, int h)
@@ -58,6 +64,7 @@ sg_init(int w, int h)
 	glEnableClientState(GL_NORMAL_ARRAY);
 #ifdef USE_SHADERS
 	sg_shaders_init();
+	sg_shadow_mapping_init();
 #endif
 }
 
@@ -93,13 +100,17 @@ sg_render(struct scenegraph *scenegraph)
 	glClearColor(0, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
 	if (scenegraph->cam3d_enabled) {
+#ifdef USE_SHADERS
+		sg_shadow_mapping_render_map(scenegraph);
+#endif
 		float tan_fov_2 = tanf(scenegraph->fov/2.0 * M_PI/180.0);
 		float aspect = (float)width/(float)height;
 		glMatrixMode(GL_PROJECTION);
 		glLoadIdentity();
-		glFrustum(-0.1 * tan_fov_2 * aspect,
-			  0.1 * tan_fov_2 * aspect,
-			  -0.1 * tan_fov_2, 0.1 * tan_fov_2,
+		glFrustum(-scenegraph->near_plane * tan_fov_2 * aspect,
+			  scenegraph->near_plane * tan_fov_2 * aspect,
+			  -scenegraph->near_plane * tan_fov_2,
+			  scenegraph->near_plane * tan_fov_2,
 			  scenegraph->near_plane,
 			  scenegraph->far_plane);
 		glMatrixMode(GL_MODELVIEW);
@@ -119,17 +130,37 @@ sg_render(struct scenegraph *scenegraph)
 #endif
 		glEnable(GL_LIGHTING);
 		glEnable(GL_LIGHT0);
-		glEnable(GL_COLOR_MATERIAL);
 		glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
 	}
+#ifdef USE_SHADERS
+	sg_shadow_mapping_begin_render();
+#endif
 	for (size_t i = 0; i < scenegraph->num_render; i++) {
 		scenegraph->render[i](scenegraph);
 	}
 }
 
+#ifdef USE_SHADERS
+void
+sg_render_for_shadow(struct scenegraph *scenegraph)
+{
+	sg_rendering_for_shadow = 1;
+	for (size_t i = 0; i < scenegraph->num_render; i++) {
+		scenegraph->render[i](scenegraph);
+	}
+	sg_rendering_for_shadow = 0;
+}
+#endif
+
 void
 sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 {
+	float color[4] = {
+		(obj->color & 0xff)/255.0,
+		((obj->color >> 8) & 0xff)/255.0,
+		((obj->color >> 16) & 0xff)/255.0,
+		(obj->color >> 24)/255.0
+	};
 	if (obj->flags & SG_OBJ_NOLIGHTDEPTH) {
 #ifdef USE_SHADERS
 		sg_shaders_set_lighting_enabled(0);
@@ -145,10 +176,8 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 		glBindTexture(GL_TEXTURE_2D, obj->texture->gl_tex);
 		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 	}
-	glColor4f((obj->color & 0xff)/255.0,
-		  ((obj->color >> 8) & 0xff)/255.0,
-		  ((obj->color >> 16) & 0xff)/255.0,
-		  (obj->color >> 24)/255.0);
+	glColor4f(color[0], color[1], color[2], color[3]);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
 	glPushMatrix();
 	glTranslatef(obj->x, obj->y, obj->z);
 	if (obj->flags & SG_OBJ_TEXTURED) {

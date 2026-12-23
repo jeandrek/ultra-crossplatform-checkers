@@ -1,0 +1,17 @@
+#version 110
+uniform bool lighting_enabled;
+uniform bool texturing_enabled;
+uniform bool shadows_enabled;
+uniform sampler2D surf_texture;
+uniform sampler2DShadow shadow_map;
+varying vec3 shadow_texcoord;
+void main()
+{
+  gl_FragColor = gl_Color;
+  if (lighting_enabled && shadows_enabled) {
+    gl_FragColor *= shadow2D(shadow_map, shadow_texcoord).r;
+  }
+  if (texturing_enabled) {
+    gl_FragColor *= texture2D(surf_texture, gl_TexCoord[0].xy);
+  }
+}
