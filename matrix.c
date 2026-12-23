@@ -96,54 +96,6 @@ inverse_upper_3x3_part_matrix(matrix4f m)
 		 {0, 0, 0, 1}});
 }
 
-matrix4f
-inverse_matrix(matrix4f m)
-{
-	/* XXX */
-	matrix4f mat_rm = transpose_matrix(m);
-	float (*mat)[4] = (float (*)[4])&mat_rm;
-	float res[4][4] = {
-		{1, 0, 0, 0},
-		{0, 1, 0, 0},
-		{0, 0, 1, 0},
-		{0, 0, 0, 1},
-	};
-	int n = 4;
-	matrix4f *res_rm = (matrix4f *)&res;
-	for (int j = 0; j < n - 1; j++) {
-		for (int i = n - 1; i > j; i--) {
-			if (mat[i][j] == 0)
-				continue;
-			float a = mat[i - 1][j];
-			float b = -mat[i][j];
-			for (int jprime = 0; jprime < n; jprime++) {
-				res[i][jprime] = a * res[i][jprime] + b * res[i - 1][jprime];
-				mat[i][jprime] = a * mat[i][jprime] + b * mat[i - 1][jprime];
-			}
-		}
-	}
-	for (int j = n - 1; j > 0; j--) {
-		for (int i = 0; i < j; i++) {
-			if (mat[i][j] == 0)
-				continue;
-			float a = mat[i + 1][j];
-			float b = -mat[i][j];
-			for (int jprime = 0; jprime < n; jprime++) {
-				res[i][jprime] = a * res[i][jprime] + b * res[i + 1][jprime];
-				mat[i][jprime] = a * mat[i][jprime] + b * mat[i + 1][jprime];
-			}
-		}
-	}
-	for (int i = 0; i < n; i++) {
-		float sum = 0;
-		for (int j = 0; j < n; j++) sum += mat[i][j];
-		for (int j = 0; j < n; j++) {
-			res[i][j] /= sum;
-		}
-	}
-	return transpose_matrix(*res_rm);
-}
-
 float
 dot(vector4f a, vector4f b)
 {

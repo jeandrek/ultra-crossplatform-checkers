@@ -138,11 +138,13 @@ sprite_draw(struct scenegraph *scenegraph, struct sprite *sprite)
 	sg_set_matrix(SG_PROJECTION,
 		      scaling_matrix(1/aspect, 1, 1));
 
+	sg_set_matrix(SG_VIEW, scaling_matrix(1, 1, 1));
+
 	scale = scaling_matrix(sprite->scale * sprite->width/scenegraph->height,
 			       sprite->scale * sprite->height/scenegraph->height,
 			       1);
 	trans = translation_matrix(sprite->x, sprite->y, 0);
-	sg_set_matrix(SG_MODELVIEW, product_matrix(trans, scale));
+	sg_set_matrix(SG_MODEL, product_matrix(trans, scale));
 
 	if (sprite->texture != NULL) {
 #ifdef USE_SHADERS

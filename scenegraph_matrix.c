@@ -28,56 +28,74 @@
 #include <GLES2/gl2.h>
 #elif defined(__APPLE__)
 #include <OpenGL/gl.h>
-#elif defined(USE_FIXED_MATRICES)
-#include <GL/gl.h>
 #else
 #include "gl3.h"
 #endif
 
 #include "scenegraph.h"
 
+matrix4f matrices[SG_MODEL + 1];
+
 #ifndef USE_FIXED_MATRICES
-GLuint matrix_locations[SG_MODELVIEW + 1];
+GLuint mvp_location, modelview_location;
 #endif
-matrix4f matrices[SG_MODELVIEW + 1];
+GLuint model_location;
 
 void
 sg_matrices_init(void)
 {
+#ifdef USE_SHADERS
 #ifndef USE_FIXED_MATRICES
-	matrix_locations[SG_PROJECTION] = glGetUniformLocation(sg_program, "projection");
-	matrix_locations[SG_MODELVIEW] = glGetUniformLocation(sg_program, "modelview");
+	mvp_location = glGetUniformLocation(sg_program, "mvp");
+	modelview_location = glGetUniformLocation(sg_program, "modelview");
+#endif
+	model_location = glGetUniformLocation(sg_program, "model");
 #endif
 }
 
 void
 sg_set_matrix(int id, matrix4f val)
 {
-#ifndef USE_FIXED_MATRICES
+#if defined(USE_FIXED_MATRICES)
+	matrix4f modelview;
+#else
 	matrix4f mvp;
 #endif
 
 	matrices[id] = val;
 #ifdef USE_FIXED_MATRICES
-	glMatrixMode(id == SG_PROJECTION ? GL_PROJECTION : GL_MODELVIEW);
-	glLoadMatrixf((float *)&val);
+	if (id == SG_PROJECTION) {
+		glMatrixMode(GL_PROJECTION);
+		glLoadMatrixf((float *)&val);
+	} else if (id == SG_VIEW || id == SG_MODEL) {
+		modelview = product_matrix(matrices[SG_VIEW],
+					   matrices[SG_MODEL]);
+		glMatrixMode(GL_MODELVIEW);
+		glLoadMatrixf((float *)&modelview);
+	}
 #else
-	glUniformMatrix4fv(matrix_locations[id], 1, GL_FALSE, (float *)&val);
+	modelview = product_matrix(matrices[SG_VIEW],
+				   matrices[SG_MODEL]);
+	if (id != SG_PROJECTION) {
+		glUniformMatrix4fv(modelview_location, 1, GL_FALSE,
+				   (float *)&modelview);
+	}
 
 	mvp = product_matrix(matrices[SG_PROJECTION],
-			     matrices[SG_MODELVIEW]);
+			     modelview);
 	glUniformMatrix4fv(mvp_location, 1, GL_FALSE, (float *)&mvp);
+#endif
+
+#ifdef USE_SHADERS
+	if (id == SG_MODEL) {
+		glUniformMatrix4fv(model_location, 1, GL_FALSE,
+				   (float *)&matrices[SG_MODEL]);
+	}
 #endif
 }
 
 matrix4f
 sg_get_matrix(int id)
 {
-#ifdef USE_FIXED_MATRICES
-	matrix4f m;
-	glGetFloatv(id == SG_PROJECTION ? GL_PROJECTION_MATRIX : GL_MODELVIEW_MATRIX, (float *)&m);
-	return m;
-#else
 	return matrices[id];
-#endif
 }

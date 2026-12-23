@@ -40,7 +40,6 @@ matrix4f scaling_matrix(float x, float y, float z);
 matrix4f rotation_matrix(float angle, float x, float y, float z);
 matrix4f transpose_matrix(matrix4f m);
 matrix4f inverse_upper_3x3_part_matrix(matrix4f m);
-matrix4f inverse_matrix(matrix4f m);
 float dot(vector4f a, vector4f b);
 matrix4f product_matrix(matrix4f a, matrix4f b);
 matrix4f perspective_matrix(float fovy, float aspect, float near, float far);

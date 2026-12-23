@@ -64,6 +64,7 @@ sg_init(int w, int h)
 	glEnableClientState(GL_NORMAL_ARRAY);
 #ifdef USE_SHADERS
 	sg_shaders_init();
+	sg_matrices_init();
 	sg_shadow_mapping_init();
 #endif
 }
@@ -103,23 +104,19 @@ sg_render(struct scenegraph *scenegraph)
 #ifdef USE_SHADERS
 		sg_shadow_mapping_render_map(scenegraph);
 #endif
-		float tan_fov_2 = tanf(scenegraph->fov/2.0 * M_PI/180.0);
-		float aspect = (float)width/(float)height;
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		glFrustum(-scenegraph->near_plane * tan_fov_2 * aspect,
-			  scenegraph->near_plane * tan_fov_2 * aspect,
-			  -scenegraph->near_plane * tan_fov_2,
-			  scenegraph->near_plane * tan_fov_2,
-			  scenegraph->near_plane,
-			  scenegraph->far_plane);
-		glMatrixMode(GL_MODELVIEW);
-		glLoadIdentity();
+		sg_set_matrix(SG_PROJECTION,
+			      perspective_matrix(scenegraph->fov * M_PI/180,
+						 (float)width/(float)height,
+						 scenegraph->near_plane,
+						 scenegraph->far_plane));
 	}
-	glRotatef(-scenegraph->cam_dir_vert * 180/M_PI, 1, 0, 0);
-	glRotatef(-scenegraph->cam_dir_horiz * 180/M_PI, 0, 1, 0);
-	glTranslatef(-scenegraph->cam_x, -scenegraph->cam_y,
-		     -scenegraph->cam_z);
+	matrix4f rot1 = rotation_matrix(-scenegraph->cam_dir_vert, 1, 0, 0);
+	matrix4f rot2 = rotation_matrix(-scenegraph->cam_dir_horiz, 0, 1, 0);
+	matrix4f trans = translation_matrix(-scenegraph->cam_x,
+					    -scenegraph->cam_y,
+					    -scenegraph->cam_z);
+	sg_set_matrix(SG_VIEW, product_matrix(product_matrix(rot1, rot2), trans));
+	sg_set_matrix(SG_MODEL, scaling_matrix(1, 1, 1));
 	if (scenegraph->light0_enabled) {
 		GLfloat light_pos[] = {
 			scenegraph->light0_x, scenegraph->light0_y,
@@ -178,8 +175,7 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 	}
 	glColor4f(color[0], color[1], color[2], color[3]);
 	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
-	glPushMatrix();
-	glTranslatef(obj->x, obj->y, obj->z);
+	sg_set_matrix(SG_MODEL, translation_matrix(obj->x, obj->y, obj->z));
 	if (obj->flags & SG_OBJ_TEXTURED) {
 		int stride = 8*sizeof (float);
 		glTexCoordPointer(2, GL_FLOAT, stride, obj->vertices);
@@ -195,7 +191,6 @@ sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj)
 			       GL_UNSIGNED_BYTE, obj->indices);
 	else
 		glDrawArrays(GL_TRIANGLES, 0, obj->num_vertices);
-	glPopMatrix();
 	if (obj->flags & SG_OBJ_TEXTURED) {
 		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 		glDisable(GL_TEXTURE_2D);

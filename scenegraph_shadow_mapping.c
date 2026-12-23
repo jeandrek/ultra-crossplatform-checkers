@@ -65,7 +65,6 @@ static GLuint shadow_map_tex;
 
 static GLuint shadows_enabled_location;
 static GLuint shadow_map_location;
-static GLuint inverse_view_location;
 static GLuint shadow_view_location;
 static GLuint shadow_proj_location;
 
@@ -108,7 +107,6 @@ sg_shadow_mapping_init(void)
 
 	shadows_enabled_location = glGetUniformLocation(sg_program, "shadows_enabled");
 	shadow_map_location = glGetUniformLocation(sg_program, "shadow_map");
-	inverse_view_location = glGetUniformLocation(sg_program, "inverse_view");
 	shadow_view_location = glGetUniformLocation(sg_program, "shadow_view");
 	shadow_proj_location = glGetUniformLocation(sg_program, "shadow_proj");
 
@@ -140,19 +138,14 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 	glUseProgram(shadow_map_program);
 
 	proj = perspective_matrix(100 * M_PI/180, 1, 1, 4);
-#if USE_FIXED_MATRICES
-	glMatrixMode(GL_PROJECTION);
-	glLoadMatrixf((float *)&proj);
-#endif
+	sg_set_matrix(SG_PROJECTION, proj);
 
 	view = product_matrix(rotation_matrix(M_PI/2, 1, 0, 0),
 			      translation_matrix(-scenegraph->light0_x,
 						 -scenegraph->light0_y,
 						 -scenegraph->light0_z));
-#ifdef USE_FIXED_MATRICES
-	glMatrixMode(GL_MODELVIEW);
-	glLoadMatrixf((float *)&view);
-#endif
+
+	sg_set_matrix(SG_VIEW, view);
 
 	glEnable(GL_POLYGON_OFFSET_FILL);
 	glPolygonOffset(1, 8);
@@ -180,13 +173,6 @@ sg_shadow_mapping_render_map(struct scenegraph *scenegraph)
 void
 sg_shadow_mapping_begin_render(void)
 {
-	matrix4f inverse_view;
-
-	if (!sg_shadow_mapping_available()) return;
-
-	/* glGetFloatv(GL_MODELVIEW_MATRIX, view); */
-	inverse_view = inverse_matrix(sg_get_matrix(SG_MODELVIEW));
-	glUniformMatrix4fv(inverse_view_location, 1, GL_FALSE, (float *)&inverse_view);
 }
 
 void

@@ -66,7 +66,8 @@ struct sg_object {
 };
 
 #define SG_PROJECTION	0
-#define SG_MODELVIEW	1
+#define SG_VIEW		1
+#define SG_MODEL	2
 
 void	sg_init(int w, int h);
 #ifndef __psp__
@@ -76,6 +77,7 @@ void	sg_init_scenegraph(struct scenegraph *scenegraph);
 void	sg_update(struct scenegraph *scenegraph);
 void	sg_render(struct scenegraph *scenegraph);
 void	sg_render_object(struct scenegraph *scenegraph, struct sg_object *obj);
+void	sg_matrices_init(void);
 void	sg_set_matrix(int id, matrix4f val);
 matrix4f	sg_get_matrix(int id);
 #ifdef USE_SHADERS
@@ -103,8 +105,6 @@ void	sg_shadow_mapping_set_shadows_enabled(int enabled);
 extern int	sg_rendering_for_shadow;
 
 extern unsigned	sg_program;
-
-extern unsigned	matrix_locations[SG_MODELVIEW + 1];
 
 #ifdef USE_GL_ES
 extern int	gl_es_major_ver;
