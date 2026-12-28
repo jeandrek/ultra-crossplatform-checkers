@@ -31,5 +31,4 @@ for signing.  Then run `make -f Makefile.android KEYSTORE=<path to keystore>`.
 
 For OS X, build with `make -f Makefile.osx`; Bonjour is enabled by default.
 
-Building against OpenGL &lt; 3 (and in some cases building *for* old OpenGL;
-this is probably something to be fixed) may require adding `USE_SHADERS=0`.
+Building against OpenGL &le; 2 may require adding `USE_SHADERS=0`.
