@@ -127,6 +127,16 @@ public class MainActivity extends Activity {
 		outState.putBoolean("checkAutosave", true);
 	}
 
+	@Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		return checkers.keyUpOrDown(keyCode, true);
+	}
+
+	@Override
+	public boolean onKeyUp(int keyCode, KeyEvent event) {
+		return checkers.keyUpOrDown(keyCode, false);
+	}
+
 	public static class TextInputDialogFragment extends DialogFragment {
 		private String label;
 		private Consumer<String> accept;

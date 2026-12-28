@@ -37,7 +37,7 @@ class Checkers {
 	public native void recreateGlObjectsAndState(int width, int height);
 	public native void resize(int width, int height);
 	public native void update();
-	public native void inputEvent(int button);
+	public native boolean keyUpOrDown(int keycode, boolean val);
 	public native void mouseMoveEvent(int x, int y);
 	public native void mouseUpEvent(int x, int y);
 	public native void autosave();

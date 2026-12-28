@@ -37,7 +37,7 @@
 #include "checkers.h"
 #include "input.h"
 
-#if defined(USE_X11) || defined(__APPLE__)
+#ifdef HAVE_BUTTON_STATE
 int button_state[NUM_BUTTONS] = {0};
 #endif
 
@@ -80,7 +80,7 @@ input_handle(void)
 #elif defined(_WIN32)
 		int val = input_mapping[i];
 		if (state[val] >> 7) handle_button(i);
-#elif defined(USE_X11) || defined(__APPLE__)
+#elif defined(HAVE_BUTTON_STATE)
 		if (button_state[i]) handle_button(i);
 #else
 		if (0) handle_button(i);

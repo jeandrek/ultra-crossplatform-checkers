@@ -36,12 +36,15 @@
 #include <unistd.h>
 #include <GLES2/gl2.h>
 #include <jni.h>
+#include <android/input.h>
 
 #include "checkers.h"
 #include "scenegraph.h"
 #include "game.h"
 #include "game_display.h"
 #include "text.h"
+#include "input.h"
+#include "input_mapping-android.h"
 #include "select_file.h"
 
 /* JNIEnv for GLSurfaceView's rendering thread */
@@ -146,19 +149,26 @@ JNIEXPORT void JNICALL
 Java_jeandre_checkers_Checkers_update(JNIEnv *env, jobject obj)
 {
 	enter_android_call(env, obj);
-	/* input_handle(); */
+	input_handle();
 	checkers_update();
 	leave_android_call();
 }
 
-JNIEXPORT void JNICALL
-Java_jeandre_checkers_Checkers_inputEvent(JNIEnv *env, jobject obj, jint button)
+JNIEXPORT jboolean JNICALL
+Java_jeandre_checkers_Checkers_keyUpOrDown(JNIEnv *env, jobject obj,
+					   jint keycode, jboolean val)
 {
+	int handled = 0;
 	enter_android_call(env, obj);
-	/* Alternatively, this could enqueue events and input_handle processes
-	   them; but this is fine for now. */
-	checkers_button_event(button);
+	for (int i = 0; i < NUM_BUTTONS; i++) {
+		if (keycode == input_mapping[i]) {
+			button_state[i] = val;
+			handled = 1;
+			break;
+		}
+	}
 	leave_android_call();
+	return handled;
 }
 
 JNIEXPORT void JNICALL
