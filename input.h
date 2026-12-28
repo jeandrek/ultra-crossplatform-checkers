@@ -40,7 +40,13 @@
 
 void input_handle(void);
 
-#if defined(USE_X11) || defined(__APPLE__)
+#if defined(USE_X11) || defined(__APPLE__) || defined(__ANDROID__)
+/*
+ * On some platforms, we read a keyboard/button vector; on others we use
+ * up/down events.  HAVE_BUTTON_STATE indicates the latter.
+ */
+#define HAVE_BUTTON_STATE
+
 extern int button_state[NUM_BUTTONS];
 #endif
 
