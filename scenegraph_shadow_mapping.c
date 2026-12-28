@@ -70,7 +70,7 @@ static GLuint shadow_proj_location;
 
 static GLuint shadow_map_program_mvp_location;
 
-static const short dummy_pixels[SHADOW_MAP_SIZE*SHADOW_MAP_SIZE] = {0};
+static short dummy_pixels[SHADOW_MAP_SIZE*SHADOW_MAP_SIZE];
 
 static inline int
 sg_shadow_mapping_available(void)
